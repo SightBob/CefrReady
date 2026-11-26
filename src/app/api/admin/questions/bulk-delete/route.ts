@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
 
     // ผลเหมือน DELETE /api/admin/questions/[id] ทุกประการ — ปล่อยให้
     // FK cascade ของ test_set_questions ลบข้อที่ผูกอยู่เหมือนเดิม
+    // (user_answers ไม่มี FK แล้ว — ประวัติคำตอบของผู้เรียนจึงอยู่ต่อได้)
     const deletedRows = await db.transaction(async (tx) =>
       tx.delete(questions).where(inArray(questions.id, ids)).returning({ id: questions.id }),
     );

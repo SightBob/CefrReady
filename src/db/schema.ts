@@ -280,10 +280,18 @@ export const testAttempts = pgTable('test_attempts', {
 }));
 
 // Per-question answers: stored for review and analytics
+//
+// questionId has NO foreign key on purpose. user_answers is an append-only
+// history log: it must survive the deletion of a question. With the old
+// ON DELETE CASCADE FK, deleting/importing questions silently wiped the
+// answer history for every past attempt (attempt rows stayed, answers vanished
+// — that is how ~9k completed attempts ended up with no per-item rows in
+// 2026-06..08). Referential validity is enforced in the submit route, which
+// rejects question ids that do not exist before writing.
 export const userAnswers = pgTable('user_answers', {
   id: serial('id').primaryKey(),
   attemptId: integer('attempt_id').notNull().references(() => testAttempts.id, { onDelete: 'cascade' }),
-  questionId: integer('question_id').notNull().references(() => questions.id, { onDelete: 'cascade' }),
+  questionId: integer('question_id').notNull(),
   selectedAnswer: text('selected_answer').notNull(),
   isCorrect: boolean('is_correct').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),

@@ -175,6 +175,8 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   if (error) return error;
   try {
     const questionId = parseInt(params.id);
+    // user_answers has no FK on question_id by design: deleting a question must
+    // not erase the per-item answer history of past attempts (see schema.ts).
     const [deletedQuestion] = await db
       .delete(questions)
       .where(eq(questions.id, questionId))
