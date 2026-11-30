@@ -8,6 +8,7 @@ import {
   Minus
 } from 'lucide-react';
 import { estimateCefrLevel, CEFR_COLORS } from '@/lib/cefr-estimator';
+import { getReadiness } from '@/lib/readiness';
 
 interface ProgressCardProps {
   testTypeId: string;
@@ -59,7 +60,7 @@ export default function ProgressCard({
   const bgColor = bgColorMap[testTypeId] || 'bg-slate-50';
 
   const getScoreColor = (score: number) => {
-    if (score >= 70) return 'high';
+    if (getReadiness(score) === 'ready') return 'high';
     if (score >= 50) return 'medium';
     return 'low';
   };
@@ -105,7 +106,7 @@ export default function ProgressCard({
       <div className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border ${scoreColor}`}>
         <span className="text-2xl font-bold">{averageScore.toFixed(2)}%</span>
         <span className="text-sm font-medium">
-          {averageScore >= 70 ? 'Excellent' : averageScore >= 50 ? 'Good' : 'Needs Practice'}
+          {getReadiness(averageScore) === 'ready' ? 'Excellent' : averageScore >= 50 ? 'Good' : 'Needs Practice'}
         </span>
       </div>
 

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { CheckCircle2, XCircle, ArrowRight, LogOut, PenTool, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { usePostHog } from '@/lib/posthog';
+import { getReadiness, READY_THRESHOLD } from '@/lib/readiness';
 
 /**
  * ผลสอบสำหรับหน้า demo (isDemo) — คง UI เดิมไว้ตามที่ demo ใช้อยู่
@@ -38,7 +39,7 @@ export default function TestResultsDemo({
 }: TestResultsDemoProps) {
   const posthog = usePostHog();
   const percentage = Math.round((score / totalQuestions) * 100);
-  const passed = percentage >= 70;
+  const passed = getReadiness(percentage) === 'ready';
   const effectiveMinutes = durationMinutes && durationMinutes > 0 ? durationMinutes : 20;
   const durationLabel = `${effectiveMinutes} นาที`;
   const wrongCount = totalQuestions - score;
@@ -46,7 +47,7 @@ export default function TestResultsDemo({
   useEffect(() => {
     posthog?.capture('test_result_viewed', {
       score_percentage: percentage,
-      passed: percentage >= 70,
+      passed: getReadiness(percentage) === 'ready',
       is_demo: true,
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -106,7 +107,7 @@ export default function TestResultsDemo({
             {passed ? 'ผ่านเกณฑ์' : 'ยังไม่ผ่านเกณฑ์'}
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            (เกณฑ์ผ่าน = 70% ขึ้นไป)
+            (เกณฑ์พร้อมสอบ A2 = {READY_THRESHOLD}% ขึ้นไป)
           </p>
         </div>
 

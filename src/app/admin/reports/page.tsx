@@ -16,6 +16,7 @@ const QuestionAnalytics = dynamic(
   { ssr: false, loading: () => <ChartSkeleton className="h-[21.5rem]" /> },
 );
 import { estimateCefrLevel } from '@/lib/cefr-estimator';
+import { getReadiness } from '@/lib/readiness';
 import LoadError from '@/components/admin/LoadError';
 import { fetchAdminJson } from '@/lib/admin-fetch';
 
@@ -233,7 +234,7 @@ export default function AdminReportsPage() {
                 bg="bg-emerald-50"
                 label="คะแนนเฉลี่ยรวม"
                 value={data.overview.overallAvgScore ? `${data.overview.overallAvgScore}%` : '—'}
-                highlight={data.overview.overallAvgScore >= 70}
+                highlight={getReadiness(data.overview.overallAvgScore) === 'ready'}
               />
             </div>
 
@@ -254,7 +255,7 @@ export default function AdminReportsPage() {
                           <div className="flex items-center gap-3 text-sm">
                             <span className="text-slate-500">{t.attempts} ครั้ง</span>
                             <span className={`font-semibold ${
-                              t.avgScore >= 70 ? 'text-emerald-600' :
+                              getReadiness(t.avgScore) === 'ready' ? 'text-emerald-600' :
                               t.avgScore >= 50 ? 'text-amber-600' : 'text-red-500'
                             }`}>
                               {t.avgScore ?? '—'}%
@@ -318,7 +319,7 @@ export default function AdminReportsPage() {
                       {data.attemptsOverTime.map((d) => {
                         const h = Math.max(4, Math.round((d.attempts / maxDaily) * 112));
                         const score = d.avgScore;
-                        const barColor = score >= 70 ? 'bg-emerald-400' : score >= 50 ? 'bg-amber-400' : 'bg-red-400';
+                        const barColor = getReadiness(score) === 'ready' ? 'bg-emerald-400' : score >= 50 ? 'bg-amber-400' : 'bg-red-400';
                         return (
                           <div key={d.date} className="group relative flex flex-col items-center gap-1">
                             <div
@@ -560,7 +561,7 @@ export default function AdminReportsPage() {
                             <td className="py-3 pr-4 text-right text-sm text-slate-500">{p.attempts}</td>
                             <td className="py-3 pr-4 text-right">
                               <span className={`font-bold text-lg ${
-                                p.avgScore >= 70 ? 'text-emerald-600' :
+                                getReadiness(p.avgScore) === 'ready' ? 'text-emerald-600' :
                                 p.avgScore >= 50 ? 'text-amber-600' : 'text-red-500'
                               }`}>
                                 {p.avgScore}%
@@ -626,7 +627,7 @@ export default function AdminReportsPage() {
                   <div className="bg-gradient-to-br from-rose-50 to-rose-100/50 rounded-xl p-5">
                     <p className="text-xs text-rose-600 mb-1">คะแนนเฉลี่ย (สำเร็จ)</p>
                     <p className={`text-3xl font-bold ${
-                      data.fullTestAnalytics.avgScore >= 70 ? 'text-emerald-600' :
+                      getReadiness(data.fullTestAnalytics.avgScore) === 'ready' ? 'text-emerald-600' :
                       data.fullTestAnalytics.avgScore >= 50 ? 'text-amber-600' : 'text-red-500'
                     }`}>
                       {data.fullTestAnalytics.avgScore}%
@@ -663,7 +664,7 @@ export default function AdminReportsPage() {
                               <div className="flex items-center gap-3 text-sm">
                                 <span className="text-slate-500">{part.correct}/{part.total} ข้อ</span>
                                 <span className={`font-semibold ${
-                                  part.rate >= 70 ? 'text-emerald-600' :
+                                  getReadiness(part.rate) === 'ready' ? 'text-emerald-600' :
                                   part.rate >= 50 ? 'text-amber-600' : 'text-red-500'
                                 }`}>
                                   {part.rate}%
@@ -748,7 +749,7 @@ export default function AdminReportsPage() {
                               </td>
                               <td className="py-2.5 pr-4 text-right">
                                 <span className={`font-semibold ${
-                                  a.score >= 70 ? 'text-emerald-600' :
+                                  getReadiness(a.score) === 'ready' ? 'text-emerald-600' :
                                   a.score >= 50 ? 'text-amber-600' : 'text-red-500'
                                 }`}>
                                   {a.score}%

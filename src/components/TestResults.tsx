@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { usePostHog } from '@/lib/posthog';
 import { apiFetch } from '@/lib/api-fetch';
 import { estimateCefrLevel, skillOutcomeMessage } from '@/lib/cefr-estimator';
+import { getReadiness } from '@/lib/readiness';
 import TestResultsDemo from './TestResultsDemo';
 
 /** หนึ่งแถวในรายการ "เฉลยและทบทวนข้อสอบ" (Figma 75:70726) */
@@ -135,7 +136,7 @@ export default function TestResults({
       score,
       total_questions: totalQuestions,
       score_percentage: percentage,
-      passed: percentage >= 70,
+      passed: getReadiness(percentage) === 'ready',
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -268,7 +269,7 @@ export default function TestResults({
             className="relative mt-[2px] size-24 shrink-0 object-cover"
           />
           <p className="relative mt-[-7px] text-center text-[20px] font-semibold leading-9 tracking-[-0.75px] text-[#5b833e]">
-            {percentage >= 60
+            {getReadiness(percentage) === 'ready'
               ? `ยินดีด้วย! คุณทำแบบทดสอบครบ ${totalQuestions} ข้อแล้ว  🎉`
               : `คุณทำแบบทดสอบครบ ${totalQuestions} ข้อแล้ว`}
           </p>

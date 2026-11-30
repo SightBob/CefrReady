@@ -14,6 +14,7 @@ import {
   Pin,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { getReadiness } from '@/lib/readiness';
 
 interface TestFeedbackItem {
   id: number;
@@ -237,7 +238,7 @@ export default function AdminTestFeedbackPage() {
                       </span>
                       {item.score && (
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${
-                          Number(item.score) >= 70
+                          getReadiness(Number(item.score)) === 'ready'
                             ? 'bg-green-50 text-green-700 border-green-200'
                             : Number(item.score) >= 50
                             ? 'bg-yellow-50 text-yellow-700 border-yellow-200'

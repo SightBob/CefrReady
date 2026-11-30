@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { ArrowLeft, Users, Search, Trash2, Mail, Calendar, BarChart2, ChevronUp, ChevronDown, Loader2, AlertTriangle, Shield, ShieldOff, FlaskConical, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmModal from '@/components/ConfirmModal';
+import { getReadiness } from '@/lib/readiness';
 
 interface User {
   id: string;
@@ -239,7 +240,7 @@ export default function AdminUsersPage() {
 
   const scoreColor = (s: number | null) => {
     if (s === null) return 'text-slate-500';
-    if (s >= 70) return 'text-emerald-600';
+    if (getReadiness(s) === 'ready') return 'text-emerald-600';
     if (s >= 50) return 'text-amber-600';
     return 'text-red-500';
   };

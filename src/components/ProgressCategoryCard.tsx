@@ -13,6 +13,7 @@
  */
 import { resolveCefrLevel } from '@/lib/cefr-estimator';
 import type { CefrLevel } from '@/lib/cefr-estimator';
+import { getReadiness, READY_THRESHOLD } from '@/lib/readiness';
 
 interface ProgressCategoryCardProps {
   testTypeId: string;
@@ -22,9 +23,6 @@ interface ProgressCategoryCardProps {
   /** Full Test: ระดับจากผลล่าสุด (ตรงกับหน้าผลสอบ) · null = ประมาณจากเปอร์เซ็นต์ */
   cefrLevel?: string | null;
 }
-
-/** Pass mark = B1 (CEFR B2 cutoff in src/lib/cefr-estimator). */
-const PASS_SCORE = 52;
 
 const BADGE_PASSED = {
   bg: 'bg-[#edfce5]',
@@ -37,13 +35,12 @@ const BADGE_PLAIN = {
 
 function scoreDescriptor(score: number): string {
   if (score >= 90) return 'Excellent';
-  if (score >= 70) return 'Good';
-  if (score >= 52) return 'Needs Practice';
+  if (score >= READY_THRESHOLD) return 'Good';
   return 'Needs Practice';
 }
 
 function barColor(score: number): string {
-  if (score >= 70) return 'bg-[#58cc02]';
+  if (getReadiness(score) === 'ready') return 'bg-[#58cc02]';
   return 'bg-[#e9cd62]';
 }
 
@@ -55,7 +52,7 @@ export default function ProgressCategoryCard({
   cefrLevel,
 }: ProgressCategoryCardProps) {
   const level: CefrLevel = resolveCefrLevel(cefrLevel, averageScore);
-  const passed = averageScore >= PASS_SCORE;
+  const passed = getReadiness(averageScore) === 'ready';
   const badge = passed ? BADGE_PASSED : BADGE_PLAIN;
 
   // Keep the fill inside the track — Figma widths never overflow the 296px rail.
