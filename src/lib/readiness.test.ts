@@ -35,4 +35,17 @@ describe('readiness — เกณฑ์ความพร้อมสอบ A2',
     }
     expect(READINESS_LABELS.ready).toBe('พร้อมสอบ A2');
   });
+
+  it('ข้อความสถานะตรงตามสเปก (ล็อกไม่ให้หลุด)', () => {
+    expect(READINESS_LABELS).toEqual({
+      ready: 'พร้อมสอบ A2',
+      near: 'ใกล้พร้อม ทบทวนหัวข้อที่พลาดอีกนิด',
+      review: 'ควรทบทวนก่อน เริ่มจากหัวข้อที่ตอบผิดบ่อย',
+    });
+    expect(READINESS_TINY_LABELS).toEqual({
+      ready: 'พร้อม',
+      near: 'ใกล้',
+      review: 'ทบทวน',
+    });
+  });
 });
