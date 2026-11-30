@@ -11,7 +11,7 @@
  */
 import { Fragment, useMemo, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { resolveCefrLevel } from '@/lib/cefr-estimator';
+import { getReadiness, READINESS_LABELS, READINESS_TINY_LABELS } from '@/lib/readiness';
 
 export interface HistoryAttempt {
   id: number;
@@ -34,12 +34,16 @@ const RANGE_OPTIONS = [
 
 type RangeDays = (typeof RANGE_OPTIONS)[number]['days'];
 
-/** Grey chip when below the pass mark, green when the attempt passed. */
-function cefrChip(score: number, level?: string | null) {
-  const resolved = resolveCefrLevel(level, score);
-  return score >= 52
-    ? { level: resolved, bg: 'bg-[#edfce5]', text: 'text-[#5b9530]' }
-    : { level: resolved, bg: 'bg-[#f2f2f2]', text: 'text-[#878f9b]' };
+/**
+ * ชิปสถานะความพร้อมต่อ attempt — ข้อความสั้นให้พอดีชิป 48px
+ * (สีเขียวเฉพาะ "พร้อม" นอกนั้นเทาเหมือนเดิม)
+ */
+function readinessChip(score: number) {
+  const status = getReadiness(score);
+  const label = READINESS_TINY_LABELS[status];
+  return status === 'ready'
+    ? { label, title: READINESS_LABELS[status], bg: 'bg-[#edfce5]', text: 'text-[#5b9530]' }
+    : { label, title: READINESS_LABELS[status], bg: 'bg-[#f2f2f2]', text: 'text-[#878f9b]' };
 }
 
 export default function ProgressHistoryList({ attempts }: { attempts: HistoryAttempt[] }) {
@@ -151,7 +155,7 @@ export default function ProgressHistoryList({ attempts }: { attempts: HistoryAtt
               // above and below each divider comes from the gap itself.
               <div className="flex flex-col gap-[14px] min-[992px]:gap-[10px] w-full shrink-0">
                 {visible.map((a, i) => {
-                  const chip = cefrChip(a.score, a.cefrLevel);
+                  const chip = readinessChip(a.score);
                   const isLast = i === visible.length - 1;
                   return (
                     <Fragment key={a.id}>
@@ -174,9 +178,13 @@ export default function ProgressHistoryList({ attempts }: { attempts: HistoryAtt
                           </span>
                         </div>
                         <div className="bg-white h-full w-[61px] max-[379px]:w-[52px] shrink-0 rounded-[7px] pl-[7px] max-[379px]:pl-[5px] pr-[6px] max-[379px]:pr-[4px] pt-[6px] pb-[5px] flex items-center">
-                          <div className={`${chip.bg} h-[33px] w-[48px] max-[379px]:w-[40px] rounded-[3px] flex items-center justify-center`}>
+                          <div
+                            title={chip.title}
+                            aria-label={chip.title}
+                            className={`${chip.bg} h-[33px] w-[48px] max-[379px]:w-[40px] rounded-[3px] flex items-center justify-center`}
+                          >
                             <span className={`${chip.text} font-bold text-[13px] leading-[32px]`}>
-                              {chip.level}
+                              {chip.label}
                             </span>
                           </div>
                         </div>

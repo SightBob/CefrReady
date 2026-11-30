@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import TestResults from './TestResults';
 
 /**
- * การ์ดคะแนน (Figma 75:70702) — บรรทัดที่สองต้องเปลี่ยนตามระดับที่ประเมินได้
- * บั๊กเดิม: ทุกคะแนนขึ้นข้อความเดียวกันว่า "…อยู่ในเกณฑ์สูงมาก" แม้ได้คะแนนน้อย
+ * การ์ดคะแนน (Figma 75:70702) — แสดงเฉพาะสถานะความพร้อมสอบ A2
+ * ห้ามแสดงระดับ CEFR (A1–C2) ที่ประเมินจากคะแนน
  */
 const render = (props: {
   score: number;
@@ -21,38 +21,41 @@ const render = (props: {
     />,
   );
 
-describe('TestResults — บรรทัดให้กำลังใจของการ์ดคะแนน', () => {
-  it('คะแนนสูง (C2) → ข้อความระดับสูงสุด', () => {
+describe('TestResults — สถานะความพร้อมสอบ A2', () => {
+  it('คะแนน 100% → พร้อมสอบ A2', () => {
     const html = render({ score: 10, totalQuestions: 10 });
-    expect(html).toContain('ระดับที่ประเมินได้: C2');
-    expect(html).toContain('และคุณทำได้ในระดับสูงมาก');
+    expect(html).toContain('ความพร้อมสอบ A2: พร้อมสอบ A2');
+    expect(html).toContain('พร้อมสอบ A2');
+    expect(html).not.toContain('ระดับที่ประเมินได้');
   });
 
-  it('คะแนนน้อย (A1) → ข้อความให้กำลังใจ ไม่ขึ้นว่า "สูงมาก"', () => {
+  it('คะแนน 20% → ควรทบทวนก่อน', () => {
     const html = render({ score: 2, totalQuestions: 10 });
-    expect(html).toContain('ระดับที่ประเมินได้: A1');
-    expect(html).toContain('และคุณอยู่ในช่วงเริ่มต้น ฝึกต่อไปได้เลย');
-    expect(html).not.toContain('สูงมาก');
+    expect(html).toContain('ความพร้อมสอบ A2: ควรทบทวน');
+    expect(html).toContain('ควรทบทวนก่อน เริ่มจากหัวข้อที่ตอบผิดบ่อย');
+    expect(html).not.toContain('ระดับที่ประเมินได้');
   });
 
-  it('ระดับกลาง (B1) → ข้อความคนละชุด และยังต่อท้ายชื่อทักษะได้ถูกต้อง', () => {
+  it('คะแนน 60% → ใกล้พร้อม และยังแสดงชื่อทักษะเดิม', () => {
     const html = render({ score: 6, totalQuestions: 10 });
-    expect(html).toContain('ระดับที่ประเมินได้: B1');
+    expect(html).toContain('ความพร้อมสอบ A2: ใกล้พร้อม');
+    expect(html).toContain('ใกล้พร้อม ทบทวนหัวข้อที่พลาดอีกนิด');
     expect(html).toContain('ทักษะความเข้าใจไวยากรณ์');
-    expect(html).toContain('และคุณทำได้ดี พื้นฐานแน่นแล้ว');
-    expect(html).not.toContain('สูงมาก');
+    expect(html).not.toContain('ระดับที่ประเมินได้');
   });
 
-  it('ใช้ระดับที่ส่งมาจาก server ก่อนการประมาณจากเปอร์เซ็นต์ (Full Test)', () => {
+  it('cefrLevel จาก server (Full Test) ไม่ถูกนำมาแสดงเป็นระดับอีก', () => {
     const html = render({ score: 10, totalQuestions: 10, cefrLevel: 'B1' });
-    expect(html).toContain('ระดับที่ประเมินได้: B1');
-    expect(html).not.toContain('สูงมาก');
+    expect(html).not.toContain('ระดับที่ประเมินได้');
+    expect(html).not.toContain(': B1');
+    expect(html).toContain('ความพร้อมสอบ A2: พร้อมสอบ A2');
   });
 
-  it('บรรทัดคะแนนยังแสดงเหมือนเดิม (ไม่กระทบ layout/โครงเดิม)', () => {
+  it('บรรทัดคะแนนและข้อความกำกับท้ายหน้ายังอยู่', () => {
     const html = render({ score: 6, totalQuestions: 10 });
     expect(html).toContain('ได้คะแนน ');
     expect(html).toContain('(คิดเป็น 60%)');
     expect(html).toContain('w-[434px]');
+    expect(html).toContain('ไม่ใช่ผลสอบอย่างเป็นทางการ');
   });
 });

@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { usePostHog } from '@/lib/posthog';
 import { apiFetch } from '@/lib/api-fetch';
-import { estimateCefrLevel, skillOutcomeMessage } from '@/lib/cefr-estimator';
-import { getReadiness } from '@/lib/readiness';
+import { estimateCefrLevel } from '@/lib/cefr-estimator';
+import { getReadiness, READINESS_LABELS, READINESS_SHORT_LABELS } from '@/lib/readiness';
 import TestResultsDemo from './TestResultsDemo';
 
 /** หนึ่งแถวในรายการ "เฉลยและทบทวนข้อสอบ" (Figma 75:70726) */
@@ -117,9 +117,9 @@ export default function TestResults({
   const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
   const cefrLevel = cefrLevelOverride ?? estimateCefrLevel(percentage);
   const skillLabel = SECTION_SKILL_LABEL[sectionId ?? 'focus-form'];
-  // บรรทัดที่สองของการ์ดคะแนน (Figma 75:70702) — เปลี่ยนตามระดับที่ประเมินได้
-  // เดิมใช้ข้อความ "…อยู่ในเกณฑ์สูงมาก" กับทุกคะแนน (ได้ 20% ก็ยังขึ้นว่าสูงมาก)
-  const skillOutcome = skillOutcomeMessage(cefrLevel, percentage);
+  // ผู้ใช้เห็นเฉพาะสถานะความพร้อมสอบ A2 — ไม่แสดงระดับ CEFR
+  // (cefrLevel ยังใช้ส่ง analytics ต่อ ไม่ได้แสดงบนหน้า)
+  const readiness = getReadiness(percentage);
   // แถบบนสุดนับ "ทำครบกี่ข้อ" — ถ้ามีเฉลยรายข้อให้ยึดตามจำนวนข้อที่ตอบจริง
   const hasReviewList = !!reviewItems?.length;
   const answeredCount = hasReviewList
@@ -275,13 +275,13 @@ export default function TestResults({
           </p>
           <div className="relative mt-3 flex h-[87px] w-[294px] items-center justify-center rounded-[12px] bg-[#edfce5] px-3 py-1">
             <span className="text-[20px] font-bold leading-4 text-[#2b6c00]">
-              ระดับที่ประเมินได้: {cefrLevel}
+              ความพร้อมสอบ A2: {READINESS_SHORT_LABELS[readiness]}
             </span>
           </div>
           <p className="relative mt-9 w-[434px] max-w-full px-2 text-center text-[13px] leading-[22px] text-[#475569]">
             ได้คะแนน <span className="font-semibold text-[#059669]">{score} / {totalQuestions}</span> (คิดเป็น {percentage}%) {skillLabel}
             <br />
-            {skillOutcome}
+            {READINESS_LABELS[readiness]}
           </p>
         </div>
 
@@ -432,6 +432,10 @@ export default function TestResults({
             </div>
           </div>
         )}
+
+        <p className="w-full px-4 text-center text-[12px] leading-[20px] text-[#64748b]">
+          ผลนี้เป็นการประเมินความพร้อมเบื้องต้นจากแบบฝึกหัดแนวข้อสอบ A2 ไม่ใช่ผลสอบอย่างเป็นทางการ
+        </p>
 
       </div>
 

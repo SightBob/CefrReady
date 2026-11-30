@@ -4,6 +4,7 @@ import {
   NEAR_THRESHOLD,
   READINESS_LABELS,
   READINESS_SHORT_LABELS,
+  READINESS_TINY_LABELS,
   READY_THRESHOLD,
   type ReadinessStatus,
 } from './readiness';
@@ -30,6 +31,7 @@ describe('readiness — เกณฑ์ความพร้อมสอบ A2',
     for (const status of statuses) {
       expect(READINESS_LABELS[status].length).toBeGreaterThan(0);
       expect(READINESS_SHORT_LABELS[status].length).toBeGreaterThan(0);
+      expect(READINESS_TINY_LABELS[status].length).toBeGreaterThan(0);
     }
     expect(READINESS_LABELS.ready).toBe('พร้อมสอบ A2');
   });

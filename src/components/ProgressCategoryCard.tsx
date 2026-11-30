@@ -5,15 +5,13 @@
  *
  * Structure comes straight out of get_design_context for node 172:565:
  *   header row  → 33px icon tile (#e6f0f8, radius 7) + 95px text column
- *   CEFR badge  → green (#edfce5 / #5b9530) when passed, plain (#f2f8ee / #64748b) otherwise
+ *   readiness badge → green (#edfce5 / #5b9530) when ready, plain (#f2f8ee / #64748b) otherwise
  *   progress    → 8px track (#e3e2e2, radius 9999) with a coloured fill + white gloss overlay
  *   footer chip → #f0f0f0, radius 8, 34px tall, score + descriptor
  *
  * All colours/sizes are read from the Figma node, not invented.
  */
-import { resolveCefrLevel } from '@/lib/cefr-estimator';
-import type { CefrLevel } from '@/lib/cefr-estimator';
-import { getReadiness, READY_THRESHOLD } from '@/lib/readiness';
+import { getReadiness, READINESS_SHORT_LABELS, READY_THRESHOLD } from '@/lib/readiness';
 
 interface ProgressCategoryCardProps {
   testTypeId: string;
@@ -49,10 +47,11 @@ export default function ProgressCategoryCard({
   testTypeName,
   averageScore,
   testsTaken,
-  cefrLevel,
+  // cefrLevel ยังรับมาเพื่อความเข้ากันได้ของ props แต่ไม่แสดงให้ผู้ใช้เห็นแล้ว
 }: ProgressCategoryCardProps) {
-  const level: CefrLevel = resolveCefrLevel(cefrLevel, averageScore);
-  const passed = getReadiness(averageScore) === 'ready';
+  const status = getReadiness(averageScore);
+  const statusLabel = READINESS_SHORT_LABELS[status];
+  const passed = status === 'ready';
   const badge = passed ? BADGE_PASSED : BADGE_PLAIN;
 
   // Keep the fill inside the track — Figma widths never overflow the 296px rail.
@@ -88,12 +87,7 @@ export default function ProgressCategoryCard({
             <div
               className={`${badge.bg} h-[30px] px-[12px] rounded-[8px] shrink-0 flex items-center gap-[8px]`}
             >
-              <span className={`${badge.text} font-bold text-[14px] leading-[32px]`}>{level}</span>
-              {passed && (
-                <span className={`${badge.text} font-semibold text-[11px] leading-[20px] whitespace-nowrap`}>
-                  ผ่านเกณฑ์
-                </span>
-              )}
+              <span className={`${badge.text} font-bold text-[14px] leading-[32px] whitespace-nowrap`}>{statusLabel}</span>
             </div>
           </div>
 

@@ -210,7 +210,7 @@ export default function ProgressContent({
             </div>
             <h2 className="text-xl font-bold text-[#334155] tracking-tight">ยังไม่มีข้อมูลพัฒนาการ</h2>
             <p className="text-[#64748b] text-sm max-w-xs leading-relaxed">
-              เริ่มทำข้อสอบ CEFR วันนี้เพื่อดูระดับภาษาอังกฤษของคุณและติดตามพัฒนาการ
+              เริ่มทำแนวข้อสอบ A2 วันนี้เพื่อดูความพร้อมสอบและติดตามพัฒนาการ
             </p>
             <div className="flex gap-3 flex-wrap justify-center mt-1">
               <Link

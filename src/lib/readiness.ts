@@ -39,3 +39,10 @@ export const READINESS_SHORT_LABELS: Record<ReadinessStatus, string> = {
   near: 'ใกล้พร้อม',
   review: 'ควรทบทวน',
 };
+
+/** ข้อความสั้นมากสำหรับชิป 48px ในประวัติ (มี aria-label เต็มกำกับ) */
+export const READINESS_TINY_LABELS: Record<ReadinessStatus, string> = {
+  ready: 'พร้อม',
+  near: 'ใกล้',
+  review: 'ทบทวน',
+};
