@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import {
+  getReadiness,
+  NEAR_THRESHOLD,
+  READINESS_LABELS,
+  READINESS_SHORT_LABELS,
+  READY_THRESHOLD,
+  type ReadinessStatus,
+} from './readiness';
+
+describe('readiness — เกณฑ์ความพร้อมสอบ A2', () => {
+  it('ค่าคงที่ตรงตามที่ตกลง', () => {
+    expect(READY_THRESHOLD).toBe(70);
+    expect(NEAR_THRESHOLD).toBe(50);
+  });
+
+  it.each([
+    [0, 'review'],
+    [49, 'review'],
+    [50, 'near'],
+    [69, 'near'],
+    [70, 'ready'],
+    [100, 'ready'],
+  ] as const)('%i%% → %s', (percentage, expected) => {
+    expect(getReadiness(percentage)).toBe(expected);
+  });
+
+  it('มีข้อความครบทุกสถานะ', () => {
+    const statuses: ReadinessStatus[] = ['ready', 'near', 'review'];
+    for (const status of statuses) {
+      expect(READINESS_LABELS[status].length).toBeGreaterThan(0);
+      expect(READINESS_SHORT_LABELS[status].length).toBeGreaterThan(0);
+    }
+    expect(READINESS_LABELS.ready).toBe('พร้อมสอบ A2');
+  });
+});
