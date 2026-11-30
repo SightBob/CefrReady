@@ -499,7 +499,6 @@ function ReviewQuestionCard({
             onInputChange={() => {}}
             revealed
             disabled
-            className="fm-review"
           />
         );
       }
