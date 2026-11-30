@@ -6,12 +6,12 @@
  * Layout mirrors the Figma nodes exactly:
  *   header  → title + 90×30 filter pill (#f8f7f2, radius 8)
  *   rail    → #f3f5f7 radius-14 panel holding 44px rows
- *   row     → 174px name chip + 88px score chip + 61px CEFR chip + 26px arrow button
+ *   row     → 174px name chip + 88px score chip + 61px score chip (ถูก/ทั้งหมด) + 26px arrow button
  *   CTA     → yellow pill (#fff0ae / #ffdb40 bottom-right borders)
  */
 import { Fragment, useMemo, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { getReadiness, READINESS_LABELS, READINESS_TINY_LABELS } from '@/lib/readiness';
+
 
 export interface HistoryAttempt {
   id: number;
@@ -35,15 +35,14 @@ const RANGE_OPTIONS = [
 type RangeDays = (typeof RANGE_OPTIONS)[number]['days'];
 
 /**
- * ชิปสถานะความพร้อมต่อ attempt — ข้อความสั้นให้พอดีชิป 48px
- * (สีเขียวเฉพาะ "พร้อม" นอกนั้นเทาเหมือนเดิม)
+ * ชิปคะแนนต่อ attempt (ถูก/ทั้งหมด) — ไม่ตัดสินความพร้อมจากชุดเดียว
+ * ข้อความสั้นพอดีชิป 48px และมี title/aria-label เต็ม
  */
-function readinessChip(score: number) {
-  const status = getReadiness(score);
-  const label = READINESS_TINY_LABELS[status];
-  return status === 'ready'
-    ? { label, title: READINESS_LABELS[status], bg: 'bg-[#edfce5]', text: 'text-[#5b9530]' }
-    : { label, title: READINESS_LABELS[status], bg: 'bg-[#f2f2f2]', text: 'text-[#878f9b]' };
+function scoreChip(correct: number, total: number) {
+  return {
+    label: `${correct}/${total}`,
+    title: `ตอบถูก ${correct} จาก ${total} ข้อ`,
+  };
 }
 
 export default function ProgressHistoryList({ attempts }: { attempts: HistoryAttempt[] }) {
@@ -155,7 +154,7 @@ export default function ProgressHistoryList({ attempts }: { attempts: HistoryAtt
               // above and below each divider comes from the gap itself.
               <div className="flex flex-col gap-[14px] min-[992px]:gap-[10px] w-full shrink-0">
                 {visible.map((a, i) => {
-                  const chip = readinessChip(a.score);
+                  const chip = scoreChip(a.correctAnswers, a.totalQuestions);
                   const isLast = i === visible.length - 1;
                   return (
                     <Fragment key={a.id}>
@@ -181,9 +180,9 @@ export default function ProgressHistoryList({ attempts }: { attempts: HistoryAtt
                           <div
                             title={chip.title}
                             aria-label={chip.title}
-                            className={`${chip.bg} h-[33px] w-[48px] max-[379px]:w-[40px] rounded-[3px] flex items-center justify-center`}
+                            className="bg-[#f2f2f2] h-[33px] w-[48px] max-[379px]:w-[40px] rounded-[3px] flex items-center justify-center"
                           >
-                            <span className={`${chip.text} font-bold text-[13px] leading-[32px]`}>
+                            <span className="text-[#525c6c] font-bold text-[13px] leading-[32px]">
                               {chip.label}
                             </span>
                           </div>

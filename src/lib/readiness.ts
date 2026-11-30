@@ -17,6 +17,9 @@
 export const READY_THRESHOLD = 70;
 export const NEAR_THRESHOLD = 50;
 
+/** จำนวนครั้งขั้นต่ำก่อนแสดง "แนวโน้ม" ที่หน้า progress (ชุดเดียวไม่ตัดสิน) */
+export const MIN_TREND_ATTEMPTS = 3;
+
 export type ReadinessStatus = 'ready' | 'near' | 'review';
 
 /** แปลงเปอร์เซ็นต์คะแนนเป็นสถานะความพร้อม */

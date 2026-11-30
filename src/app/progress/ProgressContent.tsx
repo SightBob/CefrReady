@@ -308,10 +308,10 @@ export default function ProgressContent({
                 {/* 172:7273 → "ผลลัพธ์ตามประเภทข้อสอบ" semibold 14px (mobile)
                     172:567 → "ผลลัพธ์แบ่งตามประเภทข้อสอบ" bold 16px (desktop) */}
                 <h2 className="font-semibold text-[14px] text-[#334155] leading-[normal] min-w-0 min-[992px]:hidden">
-                  ผลลัพธ์ตามประเภทข้อสอบ
+                  ผลลัพธ์ตามประเภท (แนวโน้ม)
                 </h2>
                 <h2 className="hidden min-[992px]:block font-bold text-[16px] text-[#334155] leading-[normal] whitespace-nowrap">
-                  ผลลัพธ์แบ่งตามประเภทข้อสอบ
+                  ผลลัพธ์แบ่งตามประเภทข้อสอบ (แนวโน้ม)
                 </h2>
 
                 <TestTypeFilter

@@ -11,7 +11,7 @@
  *
  * All colours/sizes are read from the Figma node, not invented.
  */
-import { getReadiness, READINESS_SHORT_LABELS, READY_THRESHOLD } from '@/lib/readiness';
+import { getReadiness, MIN_TREND_ATTEMPTS, READINESS_SHORT_LABELS, READY_THRESHOLD } from '@/lib/readiness';
 
 interface ProgressCategoryCardProps {
   testTypeId: string;
@@ -49,10 +49,14 @@ export default function ProgressCategoryCard({
   testsTaken,
   // cefrLevel ยังรับมาเพื่อความเข้ากันได้ของ props แต่ไม่แสดงให้ผู้ใช้เห็นแล้ว
 }: ProgressCategoryCardProps) {
+  const hasTrend = testsTaken >= MIN_TREND_ATTEMPTS;
   const status = getReadiness(averageScore);
-  const statusLabel = READINESS_SHORT_LABELS[status];
-  const passed = status === 'ready';
+  const statusLabel = hasTrend ? READINESS_SHORT_LABELS[status] : 'กำลังสะสม';
+  const passed = hasTrend && status === 'ready';
   const badge = passed ? BADGE_PASSED : BADGE_PLAIN;
+  const badgeTitle = hasTrend
+    ? `แนวโน้มจาก ${testsTaken} ครั้ง`
+    : `ต้องทำอย่างน้อย ${MIN_TREND_ATTEMPTS} ครั้งเพื่อดูแนวโน้ม`;
 
   // Keep the fill inside the track — Figma widths never overflow the 296px rail.
   const fillWidth = Math.max(0, Math.min(100, averageScore));
@@ -85,6 +89,7 @@ export default function ProgressCategoryCard({
             </div>
 
             <div
+              title={badgeTitle}
               className={`${badge.bg} h-[30px] px-[12px] rounded-[8px] shrink-0 flex items-center gap-[8px]`}
             >
               <span className={`${badge.text} font-bold text-[14px] leading-[32px] whitespace-nowrap`}>{statusLabel}</span>

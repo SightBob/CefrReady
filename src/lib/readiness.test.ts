@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   getReadiness,
+  MIN_TREND_ATTEMPTS,
   NEAR_THRESHOLD,
   READINESS_LABELS,
   READINESS_SHORT_LABELS,
@@ -13,6 +14,7 @@ describe('readiness — เกณฑ์ความพร้อมสอบ A2',
   it('ค่าคงที่ตรงตามที่ตกลง', () => {
     expect(READY_THRESHOLD).toBe(70);
     expect(NEAR_THRESHOLD).toBe(50);
+    expect(MIN_TREND_ATTEMPTS).toBe(3);
   });
 
   it.each([
