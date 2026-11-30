@@ -24,7 +24,9 @@ export async function fetchSectionsFromDb() {
       .leftJoin(testSetQuestions, eq(testSetQuestions.testSetId, testSets.id))
       .where(eq(testSets.isActive, true))
       .groupBy(testSets.id)
-      .orderBy(asc(testSets.sectionId), asc(testSets.orderIndex)),
+      // id เป็น tiebreaker: order_index ที่ซ้ำกัน (ข้อมูลเก่า/import) จะไม่ทำให้
+      // ลำดับสลับไปมาแบบไม่แน่นอน — หน้า /tests/form-meaning เคยเจอ Set 1 กับ Set 4 สลับ
+      .orderBy(asc(testSets.sectionId), asc(testSets.orderIndex), asc(testSets.id)),
   ]);
 
   /**
