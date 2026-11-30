@@ -371,6 +371,10 @@ export default function ProgressContent({
             <ProgressHistoryList attempts={attempts} />
           </section>
         </div>
+
+        <p className="px-4 pb-6 pt-4 text-center text-[12px] leading-5 text-[#64748b]">
+          ผลนี้เป็นการประเมินความพร้อมเบื้องต้นจากแบบฝึกหัดแนวข้อสอบ A2 ไม่ใช่ผลสอบอย่างเป็นทางการ
+        </p>
       </div>
     </div>
   );

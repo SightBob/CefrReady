@@ -292,6 +292,10 @@ export default function ReviewPage() {
             )}
           </div>
         </div>
+
+        <p className="mt-5 px-4 text-center text-[12px] leading-5 text-[#64748b]">
+          ผลนี้เป็นการประเมินความพร้อมเบื้องต้นจากแบบฝึกหัดแนวข้อสอบ A2 ไม่ใช่ผลสอบอย่างเป็นทางการ
+        </p>
       </div>
 
       {/* ── Bottom bar ────────────────────────────────────────────────

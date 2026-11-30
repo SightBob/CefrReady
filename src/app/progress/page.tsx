@@ -8,17 +8,17 @@ import ProgressContent from './ProgressContent';
 
 export const metadata: Metadata = {
   title: 'ความก้าวหน้าของคุณ',
-  description: 'ดูความก้าวหน้าและสถิติการเรียนภาษาอังกฤษ CEFR ของคุณ',
+  description: 'ดูความก้าวหน้าและสถิติการฝึกแนวข้อสอบ A2 พร้อมสถานะความพร้อมก่อนสอบ',
   alternates: { canonical: 'https://cefr-ready.site/progress' },
   openGraph: {
     title: 'ความก้าวหน้าของคุณ | CEFR Ready',
-    description: 'ดูความก้าวหน้าและสถิติการเรียนภาษาอังกฤษ CEFR ของคุณ',
+    description: 'ดูความก้าวหน้าและสถิติการฝึกแนวข้อสอบ A2 พร้อมสถานะความพร้อมก่อนสอบ',
     url: 'https://cefr-ready.site/progress',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ความก้าวหน้าของคุณ | CEFR Ready',
-    description: 'ดูความก้าวหน้าและสถิติการเรียนภาษาอังกฤษ CEFR ของคุณ',
+    description: 'ดูความก้าวหน้าและสถิติการฝึกแนวข้อสอบ A2 พร้อมสถานะความพร้อมก่อนสอบ',
   },
 };
 

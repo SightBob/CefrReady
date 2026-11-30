@@ -11,7 +11,7 @@
  *
  * All colours/sizes are read from the Figma node, not invented.
  */
-import { getReadiness, MIN_TREND_ATTEMPTS, READINESS_SHORT_LABELS, READY_THRESHOLD } from '@/lib/readiness';
+import { getReadiness, MIN_TREND_ATTEMPTS, READINESS_SHORT_LABELS } from '@/lib/readiness';
 
 interface ProgressCategoryCardProps {
   testTypeId: string;
@@ -30,12 +30,6 @@ const BADGE_PLAIN = {
   bg: 'bg-[#f2f8ee]',
   text: 'text-[#64748b]',
 };
-
-function scoreDescriptor(score: number): string {
-  if (score >= 90) return 'Excellent';
-  if (score >= READY_THRESHOLD) return 'Good';
-  return 'Needs Practice';
-}
 
 function barColor(score: number): string {
   if (getReadiness(score) === 'ready') return 'bg-[#58cc02]';
@@ -125,7 +119,7 @@ export default function ProgressCategoryCard({
             {averageScore.toFixed(2)}%
           </span>
           <span className="text-[#64748b] font-medium text-[12px] leading-[20px]">
-            {scoreDescriptor(averageScore)}
+            {statusLabel}
           </span>
         </div>
       </div>

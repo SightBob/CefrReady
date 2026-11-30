@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { CheckCircle2, ArrowRight, LogOut, PenTool, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { usePostHog } from '@/lib/posthog';
-import { getReadiness } from '@/lib/readiness';
+import { getReadiness, READINESS_SHORT_LABELS } from '@/lib/readiness';
 
 /**
  * ผลสอบสำหรับหน้า demo (isDemo) — คง UI เดิมไว้ตามที่ demo ใช้อยู่
@@ -39,7 +39,9 @@ export default function TestResultsDemo({
 }: TestResultsDemoProps) {
   const posthog = usePostHog();
   const percentage = Math.round((score / totalQuestions) * 100);
-  const passed = getReadiness(percentage) === 'ready';
+  const readiness = getReadiness(percentage);
+  const statusLabel = READINESS_SHORT_LABELS[readiness];
+  const passed = readiness === 'ready';
   const allCorrect = score === totalQuestions;
   const effectiveMinutes = durationMinutes && durationMinutes > 0 ? durationMinutes : 20;
   const durationLabel = `${effectiveMinutes} นาที`;
@@ -106,6 +108,17 @@ export default function TestResultsDemo({
           <p className={`flex items-center justify-center gap-1 font-bold mt-1 ${allCorrect ? 'text-emerald-600' : 'text-slate-600'}`}>
             {allCorrect && <CheckCircle2 className="size-4" />}
             ถูก {score} / {totalQuestions} ข้อ
+          </p>
+          <p
+            className={`mt-1 text-sm font-semibold ${
+              readiness === 'ready'
+                ? 'text-emerald-600'
+                : readiness === 'near'
+                  ? 'text-amber-600'
+                  : 'text-rose-600'
+            }`}
+          >
+            {statusLabel}
           </p>
         </div>
 
