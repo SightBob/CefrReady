@@ -1,12 +1,34 @@
 /**
- * Section "เตรียมให้พร้อมสำหรับสอบ A2" — แทนตารางระดับ A1–C2 เดิม
+ * Section "เกณฑ์คะแนนความพร้อมสอบ A2" — แสดงเกณฑ์คะแนนให้ผู้ใช้เห็นชัดๆ
  *
- * เหตุผล: เว็บใช้แนวข้อสอบ A2 ของ มทส. (SUT) และผลที่ผู้ใช้เห็นคือ
- * "ความพร้อมสอบ A2" ไม่ใช่การตัดสินระดับ CEFR A1–C2 (ข้อมูลไม่พอรองรับ)
- * จึงเลิกแสดงช่วงคะแนน 1–120 ที่ไม่ตรงกับเกณฑ์จริง และอธิบายเป้าหมายให้ตรง
+ * เปลี่ยนจากคำอธิบายล้วนกลับมาเป็นการ์ดเกณฑ์คะแนน (แบบเดิม) แต่ใช้เกณฑ์
+ * ความพร้อมสอบ A2 จาก src/lib/readiness.ts แทนตาราง A1–C2/1–120 เดิม
  *
- * คงโครงsection/กล่องเส้นปะ/แถบเหลืองเดิมไว้ทั้งหมด — เปลี่ยนเฉพาะเนื้อหา
+ * คงโครง section/กล่องเส้นปะ/แถบเหลืองเดิมไว้ทั้งหมด
  */
+import { NEAR_THRESHOLD, READY_THRESHOLD } from '@/lib/readiness';
+
+const CRITERIA = [
+  {
+    label: 'พร้อมสอบ A2',
+    range: `${READY_THRESHOLD}% ขึ้นไป`,
+    note: 'ถึงเกณฑ์ผ่านของ มทส.',
+    highlight: true,
+  },
+  {
+    label: 'ใกล้พร้อม',
+    range: `${NEAR_THRESHOLD}–${READY_THRESHOLD - 1}%`,
+    note: 'ทบทวนหัวข้อที่พลาดอีกนิด',
+    highlight: false,
+  },
+  {
+    label: 'ควรทบทวน',
+    range: `ต่ำกว่า ${NEAR_THRESHOLD}%`,
+    note: 'เริ่มจากหัวข้อที่ตอบผิดบ่อย',
+    highlight: false,
+  },
+];
+
 export default function HomeLevels() {
   return (
     <section
@@ -42,16 +64,34 @@ export default function HomeLevels() {
           />
         </svg>
 
-        <div className="mx-auto max-w-[760px] pt-[29px] text-center max-md:pt-[20px]">
+        <div className="mx-auto max-w-[900px] pt-[29px] text-center max-md:pt-[20px]">
           <h2 className="text-[26px] max-md:text-[20px] font-bold text-[#63717C]">
-            เตรียมให้พร้อมสำหรับสอบ A2
+            เกณฑ์คะแนนความพร้อมสอบ A2
           </h2>
-          <p className="mt-4 text-[15px] leading-7 text-[#64748B] max-md:mt-3 max-md:text-[14px] max-md:leading-[24px]">
-            CEFR Ready ใช้แนวข้อสอบ A2 ของ มทส. (SUT) ให้คุณฝึกครบทั้ง 4 ทักษะ
-            แล้วดูสถานะความพร้อม 3 ระดับ — พร้อมสอบ A2 / ใกล้พร้อม / ควรทบทวน
-            พร้อมคำแนะนำว่าควรทบทวนหัวข้อไหนต่อ
+          <p className="mt-3 text-[15px] leading-7 text-[#64748B] max-md:text-[14px] max-md:leading-[24px]">
+            เทียบคะแนนที่ได้กับเกณฑ์ด้านล่าง เพื่อดูว่าคุณพร้อมสอบ A2 หรือยัง
           </p>
-          <p className="mt-3 text-[13px] leading-6 text-[#8293A9]">
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {CRITERIA.map((item) => (
+              <div
+                key={item.label}
+                className={`rounded-[18px] border-2 border-white px-4 py-5 ${
+                  item.highlight ? 'bg-[#FFF5CF]' : 'bg-[#F5F5F5]'
+                }`}
+              >
+                <p className="text-[18px] font-bold text-[#63717C]">{item.label}</p>
+                <p className="mt-1 text-[16px] font-semibold text-[#585858]">
+                  {item.range}
+                </p>
+                <p className="mt-2 text-[13px] leading-5 text-[#64748B]">
+                  {item.note}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-5 text-[13px] leading-6 text-[#8293A9]">
             ผลที่ได้เป็นการประเมินความพร้อมเบื้องต้นจากแบบฝึกหัด ไม่ใช่ผลสอบอย่างเป็นทางการ
           </p>
         </div>
