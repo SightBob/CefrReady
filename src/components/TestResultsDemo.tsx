@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import { CheckCircle2, XCircle, ArrowRight, LogOut, PenTool, RotateCw } from 'lucide-react';
+import { CheckCircle2, ArrowRight, LogOut, PenTool, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { usePostHog } from '@/lib/posthog';
-import { getReadiness, READY_THRESHOLD } from '@/lib/readiness';
+import { getReadiness } from '@/lib/readiness';
 
 /**
  * ผลสอบสำหรับหน้า demo (isDemo) — คง UI เดิมไว้ตามที่ demo ใช้อยู่
@@ -40,6 +40,7 @@ export default function TestResultsDemo({
   const posthog = usePostHog();
   const percentage = Math.round((score / totalQuestions) * 100);
   const passed = getReadiness(percentage) === 'ready';
+  const allCorrect = score === totalQuestions;
   const effectiveMinutes = durationMinutes && durationMinutes > 0 ? durationMinutes : 20;
   const durationLabel = `${effectiveMinutes} นาที`;
   const wrongCount = totalQuestions - score;
@@ -89,8 +90,8 @@ export default function TestResultsDemo({
         {/* Header */}
         <div className="text-center mb-5">
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center justify-center gap-2">
-            {passed ? 'ยอดเยี่ยมมาก' : 'เกือบแล้ว'}
-            <span aria-hidden="true">{passed ? '🎉' : '💪'}</span>
+            {allCorrect ? 'ยินดีด้วย! ตอบถูกครบทุกข้อ' : 'ผลคะแนน'}
+            {allCorrect && <span aria-hidden="true">🎉</span>}
           </h2>
           <p className="text-sm text-slate-500 mt-1">
             คุณได้ทำแบบทดสอบ <span className="font-medium text-slate-700">{headerTitle}</span> ชุดที่ {setNumber} เรียบร้อยแล้ว ผลคะแนนของคุณคือ
@@ -98,16 +99,13 @@ export default function TestResultsDemo({
         </div>
 
         {/* Result box */}
-        <div className={`rounded-2xl p-5 text-center mb-5 ${passed ? 'bg-emerald-50' : 'bg-rose-50'}`}>
-          <p className={`text-4xl font-extrabold ${passed ? 'text-emerald-500' : 'text-rose-500'}`}>
+        <div className={`rounded-2xl p-5 text-center mb-5 ${allCorrect ? 'bg-emerald-50' : 'bg-slate-50'}`}>
+          <p className={`text-4xl font-extrabold ${allCorrect ? 'text-emerald-500' : 'text-slate-700'}`}>
             {percentage}%
           </p>
-          <p className={`flex items-center justify-center gap-1 font-bold mt-1 ${passed ? 'text-emerald-600' : 'text-rose-600'}`}>
-            {passed ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
-            {passed ? 'ผ่านเกณฑ์' : 'ยังไม่ผ่านเกณฑ์'}
-          </p>
-          <p className="text-xs text-slate-400 mt-1">
-            (เกณฑ์พร้อมสอบ A2 = {READY_THRESHOLD}% ขึ้นไป)
+          <p className={`flex items-center justify-center gap-1 font-bold mt-1 ${allCorrect ? 'text-emerald-600' : 'text-slate-600'}`}>
+            {allCorrect && <CheckCircle2 className="size-4" />}
+            ถูก {score} / {totalQuestions} ข้อ
           </p>
         </div>
 

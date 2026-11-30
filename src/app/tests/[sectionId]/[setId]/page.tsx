@@ -1259,9 +1259,21 @@ export default function SetQuizPage() {
         userAnswer: getChoiceOptionText(question, result.userAnswer),
         correctAnswer: getChoiceOptionText(question, result.correctAnswer),
         isCorrect: result.isCorrect,
+        topic: question.grammarTopic ?? null,
       };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  // สรุปหัวข้อที่ควรทบทวนจาก "ทุกข้อ" (รวม cloze/tap ที่ review list แสดงไม่ได้)
+  const wrongTopics = [...new Set(
+    results
+      .filter((result) => !result.isCorrect)
+      .map((result) => setData.questions.find((q) => q.id === result.questionId)?.grammarTopic?.trim())
+      .filter((topic): topic is string => Boolean(topic)),
+  )];
+  const wrongIndices = results
+    .map((result, index) => (!result.isCorrect ? index + 1 : null))
+    .filter((index): index is number => index !== null);
 
   // ยกเลิกข้อสอบกลางทาง = ทิ้งความคืบหน้ารอบนี้ (dialog บอกผู้เรียนไว้แล้วว่าจะไม่บันทึก)
   // ล้างทั้งในเครื่องและใน DB กันกลับมาเจอข้อเก่า — ครั้งหน้าเริ่มข้อ 1 ใหม่
@@ -1382,6 +1394,8 @@ export default function SetQuizPage() {
         sectionId={sectionId}
         setId={setId}
         reviewItems={reviewItems}
+        wrongTopics={wrongTopics}
+        wrongIndices={wrongIndices}
       />
     );
   }

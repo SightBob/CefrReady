@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { usePostHog } from '@/lib/posthog';
 import { apiFetch } from '@/lib/api-fetch';
 import { estimateCefrLevel } from '@/lib/cefr-estimator';
-import { getReadiness, READINESS_LABELS, READINESS_SHORT_LABELS } from '@/lib/readiness';
+import { getReadiness } from '@/lib/readiness';
 import TestResultsDemo from './TestResultsDemo';
 
 /** หนึ่งแถวในรายการ "เฉลยและทบทวนข้อสอบ" (Figma 75:70726) */
@@ -18,6 +18,8 @@ export interface ReviewItem {
   userAnswer: string | null;
   correctAnswer: string | null;
   isCorrect: boolean;
+  /** หัวข้อไวยากรณ์ของข้อนี้ (ถ้ามี) — ใช้สรุปหัวข้อที่ควรทบทวน */
+  topic?: string | null;
 }
 
 /**
@@ -33,25 +35,6 @@ const SECTION_SKILL_LABEL: Record<string, string> = {
   // ข้อความกำกับของ Full Test (ไม่มีในเฟรม Figma ของการ์ดคะแนน 75:70702 ซึ่งทำไว้เฉพาะพาร์ทเดี่ยว)
   'full-test': 'ทักษะภาษาอังกฤษครบทั้ง 4 พาร์ท',
 };
-
-/** สีกล่องสถานะในหน้าผลสอบ — เขียว=พร้อม, เหลือง=ใกล้พร้อม, แดง=ควรทบทวน */
-const READINESS_BANNER_STYLES = {
-  ready: {
-    box: 'bg-[#edfce5]',
-    label: 'text-[#4d7a2a]',
-    status: 'text-[#2b6c00]',
-  },
-  near: {
-    box: 'bg-[#fff7db]',
-    label: 'text-[#906f1e]',
-    status: 'text-[#7a5a00]',
-  },
-  review: {
-    box: 'bg-[#fef2f2]',
-    label: 'text-[#b25b5b]',
-    status: 'text-[#b42318]',
-  },
-} as const;
 
 const RATINGS = [1, 2, 3, 4, 5];
 /** จำกัดความยาวความคิดเห็นให้ตรงกับ zod ที่ /api/tests/feedback ใช้ (max 1000) */
@@ -80,6 +63,10 @@ interface TestResultsProps {
   setId?: number | string | null;
   /** รายการเฉลยรายข้อ — การ์ดเฉลยจะไม่แสดงเมื่อไม่มีข้อมูล */
   reviewItems?: ReviewItem[];
+  /** สรุปหัวข้อที่ควรทบทวนจากทุกข้อ (รวมข้อที่ review list แสดงไม่ได้ เช่น cloze) */
+  wrongTopics?: string[];
+  /** เลขข้อที่ผิด (1-based) — fallback เมื่อข้อนั้นไม่มีหัวข้อ */
+  wrongIndices?: number[];
   /** ระดับ CEFR จาก server (Full Test คำนวณแบบถ่วงน้ำหนัก) — ถ้าไม่ส่งจะประมาณจาก percentage เหมือนเดิม */
   cefrLevel?: string | null;
   /** เนื้อหาเสริมเฉพาะพาร์ท (เช่น สัดส่วนตามพาร์ทของ Full Test) — แสดงหลังการ์ดให้คะแนน ก่อนการ์ดเฉลย */
@@ -110,6 +97,8 @@ export default function TestResults({
   sectionId,
   setId,
   reviewItems,
+  wrongTopics,
+  wrongIndices,
   cefrLevel: cefrLevelOverride,
   extraContent,
   endHref,
@@ -136,10 +125,9 @@ export default function TestResults({
   const percentage = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
   const cefrLevel = cefrLevelOverride ?? estimateCefrLevel(percentage);
   const skillLabel = SECTION_SKILL_LABEL[sectionId ?? 'focus-form'];
-  // ผู้ใช้เห็นเฉพาะสถานะความพร้อมสอบ A2 — ไม่แสดงระดับ CEFR
+  // ชุดสั้น (เช่น 9-10 ข้อ) ไม่ตัดสินความพร้อม/ระดับ — แสดงคะแนน + หัวข้อที่ควรทบทวนเท่านั้น
   // (cefrLevel ยังใช้ส่ง analytics ต่อ ไม่ได้แสดงบนหน้า)
-  const readiness = getReadiness(percentage);
-  const readinessStyle = READINESS_BANNER_STYLES[readiness];
+  const allCorrect = totalQuestions > 0 && score === totalQuestions;
   // แถบบนสุดนับ "ทำครบกี่ข้อ" — ถ้ามีเฉลยรายข้อให้ยึดตามจำนวนข้อที่ตอบจริง
   const hasReviewList = !!reviewItems?.length;
   const answeredCount = hasReviewList
@@ -147,6 +135,25 @@ export default function TestResults({
     : totalQuestions;
   const answeredTotal = hasReviewList ? reviewItems!.length : totalQuestions;
   const answeredPercent = answeredTotal > 0 ? (answeredCount / answeredTotal) * 100 : 0;
+
+  const wrongItems = (reviewItems ?? []).filter((item) => !item.isCorrect);
+  const derivedWrongTopics = [...new Set(
+    wrongItems
+      .map((item) => item.topic?.trim())
+      .filter((topic): topic is string => Boolean(topic)),
+  )];
+  const derivedWrongIndices = wrongItems
+    .filter((item) => !item.topic?.trim())
+    .map((item) => item.index);
+  const effectiveWrongTopics = wrongTopics ?? derivedWrongTopics;
+  const effectiveWrongIndices = wrongIndices ?? derivedWrongIndices;
+  const hasWrongSummary = wrongTopics !== undefined || wrongIndices !== undefined || hasReviewList;
+  const reviewHint = effectiveWrongTopics.length === 0 && effectiveWrongIndices.length === 0
+    ? 'ตอบถูกครบทุกข้อ ไม่มีหัวข้อที่ต้องทบทวน'
+    : `ควรทบทวน: ${[
+        effectiveWrongTopics.join(' · '),
+        effectiveWrongIndices.length > 0 ? `ข้อ ${effectiveWrongIndices.join(', ')}` : '',
+      ].filter(Boolean).join(' · ')}`;
 
   useEffect(() => {
     posthog?.capture('test_result_viewed', {
@@ -289,24 +296,30 @@ export default function TestResults({
             className="relative mt-[2px] size-24 shrink-0 object-cover"
           />
           <p className="relative mt-[-7px] text-center text-[20px] font-semibold leading-9 tracking-[-0.75px] text-[#5b833e]">
-            {getReadiness(percentage) === 'ready'
-              ? `ยินดีด้วย! คุณทำแบบทดสอบครบ ${totalQuestions} ข้อแล้ว  🎉`
+            {allCorrect
+              ? 'ยินดีด้วย! คุณตอบถูกครบทุกข้อ  🎉'
               : `คุณทำแบบทดสอบครบ ${totalQuestions} ข้อแล้ว`}
           </p>
           <div
-            className={`relative mt-3 flex h-[87px] w-[294px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-3 py-1 ${readinessStyle.box}`}
+            className={`relative mt-3 flex h-[87px] w-[294px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-3 py-1 ${
+              allCorrect ? 'bg-[#edfce5]' : 'bg-[#f3f5f7]'
+            }`}
           >
-            <span className={`text-[12px] font-semibold leading-5 ${readinessStyle.label}`}>
-              ผลประเมินความพร้อมสอบ A2
+            <span className={`text-[12px] font-semibold leading-5 ${allCorrect ? 'text-[#4d7a2a]' : 'text-[#64748b]'}`}>
+              ผลคะแนน
             </span>
-            <span className={`text-[22px] font-bold leading-7 ${readinessStyle.status}`}>
-              {READINESS_SHORT_LABELS[readiness]}
+            <span className={`text-[22px] font-bold leading-7 ${allCorrect ? 'text-[#2b6c00]' : 'text-[#334155]'}`}>
+              ถูก {score} / {totalQuestions} ข้อ
             </span>
           </div>
           <p className="relative mt-9 w-[434px] max-w-full px-2 text-center text-[13px] leading-[22px] text-[#475569]">
-            ได้คะแนน <span className="font-semibold text-[#059669]">{score} / {totalQuestions}</span> (คิดเป็น {percentage}%) {skillLabel}
-            <br />
-            {READINESS_LABELS[readiness]}
+            คิดเป็น {percentage}% · {skillLabel}
+            {hasWrongSummary && (
+              <>
+                <br />
+                {reviewHint}
+              </>
+            )}
           </p>
         </div>
 
