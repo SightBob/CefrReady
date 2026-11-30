@@ -24,21 +24,23 @@ const render = (props: {
 describe('TestResults — สถานะความพร้อมสอบ A2', () => {
   it('คะแนน 100% → พร้อมสอบ A2', () => {
     const html = render({ score: 10, totalQuestions: 10 });
-    expect(html).toContain('ความพร้อมสอบ A2: พร้อมสอบ A2');
+    expect(html).toContain('ผลประเมินความพร้อมสอบ A2');
     expect(html).toContain('พร้อมสอบ A2');
     expect(html).not.toContain('ระดับที่ประเมินได้');
   });
 
   it('คะแนน 20% → ควรทบทวนก่อน', () => {
     const html = render({ score: 2, totalQuestions: 10 });
-    expect(html).toContain('ความพร้อมสอบ A2: ควรทบทวน');
+    expect(html).toContain('ผลประเมินความพร้อมสอบ A2');
+    expect(html).toContain('ควรทบทวน');
     expect(html).toContain('ควรทบทวนก่อน เริ่มจากหัวข้อที่ตอบผิดบ่อย');
     expect(html).not.toContain('ระดับที่ประเมินได้');
   });
 
   it('คะแนน 60% → ใกล้พร้อม และยังแสดงชื่อทักษะเดิม', () => {
     const html = render({ score: 6, totalQuestions: 10 });
-    expect(html).toContain('ความพร้อมสอบ A2: ใกล้พร้อม');
+    expect(html).toContain('ผลประเมินความพร้อมสอบ A2');
+    expect(html).toContain('ใกล้พร้อม');
     expect(html).toContain('ใกล้พร้อม ทบทวนหัวข้อที่พลาดอีกนิด');
     expect(html).toContain('ทักษะความเข้าใจไวยากรณ์');
     expect(html).not.toContain('ระดับที่ประเมินได้');
@@ -48,7 +50,8 @@ describe('TestResults — สถานะความพร้อมสอบ A2
     const html = render({ score: 10, totalQuestions: 10, cefrLevel: 'B1' });
     expect(html).not.toContain('ระดับที่ประเมินได้');
     expect(html).not.toContain(': B1');
-    expect(html).toContain('ความพร้อมสอบ A2: พร้อมสอบ A2');
+    expect(html).toContain('ผลประเมินความพร้อมสอบ A2');
+    expect(html).toContain('พร้อมสอบ A2');
   });
 
   it('บรรทัดคะแนนและข้อความกำกับท้ายหน้ายังอยู่', () => {

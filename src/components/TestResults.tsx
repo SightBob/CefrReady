@@ -34,6 +34,25 @@ const SECTION_SKILL_LABEL: Record<string, string> = {
   'full-test': 'ทักษะภาษาอังกฤษครบทั้ง 4 พาร์ท',
 };
 
+/** สีกล่องสถานะในหน้าผลสอบ — เขียว=พร้อม, เหลือง=ใกล้พร้อม, แดง=ควรทบทวน */
+const READINESS_BANNER_STYLES = {
+  ready: {
+    box: 'bg-[#edfce5]',
+    label: 'text-[#4d7a2a]',
+    status: 'text-[#2b6c00]',
+  },
+  near: {
+    box: 'bg-[#fff7db]',
+    label: 'text-[#906f1e]',
+    status: 'text-[#7a5a00]',
+  },
+  review: {
+    box: 'bg-[#fef2f2]',
+    label: 'text-[#b25b5b]',
+    status: 'text-[#b42318]',
+  },
+} as const;
+
 const RATINGS = [1, 2, 3, 4, 5];
 /** จำกัดความยาวความคิดเห็นให้ตรงกับ zod ที่ /api/tests/feedback ใช้ (max 1000) */
 const COMMENT_MAX_LENGTH = 1000;
@@ -120,6 +139,7 @@ export default function TestResults({
   // ผู้ใช้เห็นเฉพาะสถานะความพร้อมสอบ A2 — ไม่แสดงระดับ CEFR
   // (cefrLevel ยังใช้ส่ง analytics ต่อ ไม่ได้แสดงบนหน้า)
   const readiness = getReadiness(percentage);
+  const readinessStyle = READINESS_BANNER_STYLES[readiness];
   // แถบบนสุดนับ "ทำครบกี่ข้อ" — ถ้ามีเฉลยรายข้อให้ยึดตามจำนวนข้อที่ตอบจริง
   const hasReviewList = !!reviewItems?.length;
   const answeredCount = hasReviewList
@@ -273,9 +293,14 @@ export default function TestResults({
               ? `ยินดีด้วย! คุณทำแบบทดสอบครบ ${totalQuestions} ข้อแล้ว  🎉`
               : `คุณทำแบบทดสอบครบ ${totalQuestions} ข้อแล้ว`}
           </p>
-          <div className="relative mt-3 flex h-[87px] w-[294px] items-center justify-center rounded-[12px] bg-[#edfce5] px-3 py-1">
-            <span className="text-[20px] font-bold leading-4 text-[#2b6c00]">
-              ความพร้อมสอบ A2: {READINESS_SHORT_LABELS[readiness]}
+          <div
+            className={`relative mt-3 flex h-[87px] w-[294px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-3 py-1 ${readinessStyle.box}`}
+          >
+            <span className={`text-[12px] font-semibold leading-5 ${readinessStyle.label}`}>
+              ผลประเมินความพร้อมสอบ A2
+            </span>
+            <span className={`text-[22px] font-bold leading-7 ${readinessStyle.status}`}>
+              {READINESS_SHORT_LABELS[readiness]}
             </span>
           </div>
           <p className="relative mt-9 w-[434px] max-w-full px-2 text-center text-[13px] leading-[22px] text-[#475569]">
