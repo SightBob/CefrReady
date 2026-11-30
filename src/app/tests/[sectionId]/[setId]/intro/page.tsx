@@ -138,10 +138,6 @@ export default async function TestSetIntroPage({ params }: { params: IntroParams
           (เมื่อจอสูงพอไม่มีการเลื่อน ตำแหน่งเดิมจึงไม่เปลี่ยน) */}
      <div className="sticky bottom-0 mt-auto flex w-full shrink-0 justify-center bg-white shadow-[0_0_3.3px_rgba(172,172,172,0.25)]">
   <div className="flex w-full max-w-[1061px] flex-col items-center gap-2 px-4 py-4 md:flex-row md:justify-end md:gap-6 md:pr-[var(--intro-bar-pr)] xl:px-0">
-    {/* ผู้เรียนใหม่ไม่รู้ว่าหลังกด "ต่อไป" ต้องทำอะไร — บอกลำดับสั้น ๆ ตรงแถบเดียวกับปุ่มเริ่ม */}
-    <p className="max-w-[420px] text-center text-[12px] leading-[18px] text-slate-600 md:mr-auto md:max-w-none md:text-left md:text-[13px]">
-      อ่านเนื้อหาสั้น ๆ ก่อน → ทำทีละข้อ กด “ตรวจคำตอบ” ทุกข้อ → ดูระดับ CEFR ของคุณตอนจบ
-    </p>
     <Link
       href={nextHref}
       className="
