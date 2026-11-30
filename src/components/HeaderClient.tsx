@@ -12,7 +12,7 @@ import { usePostHog } from '@/lib/posthog';
 // จึงแก้ช่องที่ 4 เป็น "ติวต่อเรา" เพื่อไม่ให้เมนูซ้ำ
 const NAV_ITEMS = [
   { href: '/tests', label: 'ข้อสอบ CEFR' },
-  { href: '/#levels', label: 'ระดับ A1-C2' },
+  { href: '/#levels', label: 'เตรียมสอบ A2' },
   { href: '/packages', label: 'ราคา' },
   { href: '/contact', label: 'ติดต่อเรา' },
 ];
