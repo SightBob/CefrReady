@@ -64,7 +64,7 @@ export default function TermsPage() {
             <p>CEFR Ready เป็นแพลตฟอร์มออนไลน์สำหรับ:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>แบบทดสอบทักษะภาษาอังกฤษ ประกอบด้วย Focus on Form, Focus on Meaning, Form &amp; Meaning และ Listening</li>
-              <li>ระบบประเมินระดับ CEFR (A1–C2)</li>
+              <li>ระบบประเมินความพร้อมสอบระดับ A2</li>
               <li>ระบบติดตามความก้าวหน้า</li>
               <li>บทความไวยากรณ์ภาษาอังกฤษ</li>
             </ul>
@@ -73,8 +73,8 @@ export default function TermsPage() {
             </p>
             <p>
               CEFR Ready is an online platform providing English proficiency
-              tests (grammar, vocabulary, cloze, and listening), CEFR level
-              estimation (A1–C2), progress tracking, and grammar articles. All services are delivered
+              tests (grammar, vocabulary, cloze, and listening), A2 exam
+              readiness assessment, progress tracking, and grammar articles. All services are delivered
               digitally via the website. No physical goods are provided.
             </p>
           </section>
@@ -185,14 +185,14 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc pl-6 space-y-1">
               <li>บริการจะพร้อมใช้งานตลอดเวลาโดยไม่มีขัดจังหวะ</li>
-              <li>ผลการประเมินระดับ CEFR จะตรงกับผลการสอบจริง</li>
+              <li>ผลการประเมินความพร้อมสอบ A2 เป็นการประเมินเบื้องต้นจากแบบฝึกหัด และไม่รับรองผลสอบจริง</li>
               <li>เนื้อหาจะไม่มีข้อผิดพลาด</li>
             </ul>
             <p className="mt-2">
               The Service is provided &quot;as is&quot; without warranties of any kind,
               express or implied. The Service Provider does not guarantee
-              uninterrupted availability, accuracy of CEFR level estimates, or
-              error-free content.
+              uninterrupted availability, accuracy of the A2 readiness
+              assessment, or error-free content.
             </p>
           </section>
 

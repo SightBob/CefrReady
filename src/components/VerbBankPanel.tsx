@@ -15,7 +15,7 @@ const COLUMNS: { key: Column; label: string }[] = [
 ];
 
 /**
- * คลังกริยา 3 ช่องจากข้อสอบจริง — ดึงข้อมูลจาก /api/verb-banks
+ * คลังกริยา 3 ช่องจากแนวข้อสอบ A2 — ดึงข้อมูลจาก /api/verb-banks
  *
  * variant="sidebar" — กล่องใน sidebar (Figma node 2654:1249) ค่าเดิมทั้งหมด
  * variant="modal"   — การ์ดใน modal (Figma node 249:8290) การ์ด 334px r19 p15/21
@@ -92,10 +92,10 @@ export default function VerbBankPanel({ variant = 'sidebar' }: { variant?: 'side
             height={24}
             className="h-6 w-6 shrink-0 object-contain"
           />
-          <h3 className="text-[0.875rem] font-semibold leading-[17px] text-[#454545]">คลังกริยา 3 ช่องจากข้อสอบจริง</h3>
+          <h3 className="text-[0.875rem] font-semibold leading-[17px] text-[#454545]">คลังกริยา 3 ช่องจากแนวข้อสอบ A2</h3>
         </div>
       ) : (
-        <h3 className="pl-[2px] text-[0.875rem] font-semibold leading-[17px] text-[#454545]">คลังกริยา 3 ช่องจากข้อสอบจริง</h3>
+        <h3 className="pl-[2px] text-[0.875rem] font-semibold leading-[17px] text-[#454545]">คลังกริยา 3 ช่องจากแนวข้อสอบ A2</h3>
       )}
 
       {/* Search — bg transparent, border #D3DEE7 radius 11, placeholder #868686 Medium 13

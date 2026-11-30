@@ -7,17 +7,17 @@ import TestsPageClient from './TestsPageClient';
 
 export const metadata: Metadata = {
   title: 'ข้อสอบ CEFR ทุกทักษะ',
-  description: 'เลือกทำข้อสอบ CEFR ที่ตรงกับระดับของคุณ ครอบคลุม Focus on Form, Focus on Meaning, Form & Meaning และ Listening ระดับ A1-C2',
+  description: 'ฝึกทำแนวข้อสอบ A2 ครบทั้ง 4 ทักษะ Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมดูความพร้อมก่อนสอบจริง',
   alternates: { canonical: 'https://cefr-ready.site/tests' },
   openGraph: {
     title: 'ข้อสอบ CEFR ทุกทักษะ | CEFR Ready',
-    description: 'เลือกทำข้อสอบ CEFR ที่ตรงกับระดับของคุณ ครอบคลุม Focus on Form, Focus on Meaning, Form & Meaning และ Listening ระดับ A1-C2',
+    description: 'ฝึกทำแนวข้อสอบ A2 ครบทั้ง 4 ทักษะ Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมดูความพร้อมก่อนสอบจริง',
     url: 'https://cefr-ready.site/tests',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ข้อสอบ CEFR ทุกทักษะ | CEFR Ready',
-    description: 'เลือกทำข้อสอบ CEFR ครอบคลุม Focus on Form, Focus on Meaning, Form & Meaning และ Listening ระดับ A1-C2',
+    description: 'ฝึกทำแนวข้อสอบ A2 ครบทั้ง 4 ทักษะ Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมดูความพร้อมก่อนสอบจริง',
   },
 };
 

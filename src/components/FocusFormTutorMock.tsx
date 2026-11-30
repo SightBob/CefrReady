@@ -94,12 +94,12 @@ export default function FocusFormTutorMock({ initialQuestion = 7 }: { initialQue
             </div>
           </div>
 
-          {/* คลังกริยา 3 ช่องจากข้อสอบจริง (580:27861) */}
+          {/* คลังกริยา 3 ช่องจากแนวข้อสอบ A2 (580:27861) */}
           <div className="relative h-[343px] w-[295px] rounded-[16px] bg-white">
             {/* หัวข้อ (580:27862) */}
             <div className="absolute left-[19px] top-[16px] flex items-center gap-[8px]">
               <img src={`${ASSET}/verb-icon.webp`} alt="" className="size-[24px]" />
-              <p className="text-[14px] font-semibold text-[#454545]">คลังกริยา 3 ช่องจากข้อสอบจริง</p>
+              <p className="text-[14px] font-semibold text-[#454545]">คลังกริยา 3 ช่องจากแนวข้อสอบ A2</p>
             </div>
             {/* ช่องค้นหา (580:27865) */}
             <div className="absolute left-[17px] top-[48px] flex h-[40px] w-[261px] items-center rounded-[11px] border border-[#d3dee7] pb-[9px] pl-[16px] pr-[30px] pt-[8px]">

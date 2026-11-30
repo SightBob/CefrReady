@@ -12,7 +12,7 @@ import VerbBankPanel from './VerbBankPanel';
 describe('VerbBankPanel (server render)', () => {
   it('renders the heading, search box and three filter chips', () => {
     const html = renderToStaticMarkup(<VerbBankPanel />);
-    expect(html).toContain('คลังกริยา 3 ช่องจากข้อสอบจริง');
+    expect(html).toContain('คลังกริยา 3 ช่องจากแนวข้อสอบ A2');
     expect(html).toContain('ค้นหาคำศัพท์');
     expect(html).toContain('V.1');
     expect(html).toContain('V.2');

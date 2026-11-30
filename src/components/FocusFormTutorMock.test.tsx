@@ -10,7 +10,7 @@ describe('FocusFormTutorMock — เรนเดอร์โครงหน้�
 
   it('มี sidebar ซ้าย: ป้ายพาร์ท, กริดเลขข้อ 1–9 + ลูกศร, คลังกริยา', () => {
     expect(markup).toContain('Form &amp; Meaning');
-    expect(markup).toContain('คลังกริยา 3 ช่องจากข้อสอบจริง');
+    expect(markup).toContain('คลังกริยา 3 ช่องจากแนวข้อสอบ A2');
     expect(markup).toContain('ค้นหาคำศัพท์');
     // เข็ม V.1/V.2/V.3 + แถวกริยา 3 ช่องตามแบบ
     for (const text of ['V.1', 'V.2', 'V.3', 'go', 'went', 'gone', 'eat', 'ate', 'eaten', 'see', 'saw', 'seen']) {

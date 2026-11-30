@@ -52,12 +52,12 @@ export default async function Home() {
           {
             question: "ข้อสอบ CEFR Ready มีอะไรบ้าง?",
             answer:
-              "มี 4 ประเภท: (1) Focus on Form — ข้อสอบไวยากรณ์ เช่น tense, preposition, verb form (2) Focus on Meaning — ข้อสอบคำศัพท์ เช่น synonym, antonym (3) Form & Meaning — เติมคำในบทความ รวมไวยากรณ์และคำศัพท์ (4) Listening — ฟังบทสนทนาแล้วตอบคำถาม ครอบคลุมระดับ A1-C2",
+              "มี 4 ประเภท: (1) Focus on Form — ข้อสอบไวยากรณ์ เช่น tense, preposition, verb form (2) Focus on Meaning — ข้อสอบคำศัพท์ เช่น synonym, antonym (3) Form & Meaning — เติมคำในบทความ รวมไวยากรณ์และคำศัพท์ (4) Listening — ฟังบทสนทนาแล้วตอบคำถาม เน้นแนวข้อสอบ A2",
           },
           {
             question: "ใช้เตรียมสอบ CEFR ได้ไหม?",
             answer:
-              "ได้ครับ ข้อสอบออกแบบตามแนวข้อสอบ CEFR มาตรฐานสากล สามารถใช้เตรียมสอบ CEFR ที่มหาวิทยาลัยไทยหลายแห่ง รวมถึง มทส (Suranaree University of Technology / SUT) ได้",
+              "ได้ครับ ข้อสอบออกแบบตามแนวข้อสอบ CEFR มาตรฐานสากล โดยเน้นแนวข้อสอบ A2 สามารถใช้เตรียมสอบ CEFR ที่มหาวิทยาลัยไทยหลายแห่ง รวมถึง มทส (Suranaree University of Technology / SUT) ได้",
           },
           {
             question: "ใช้ CEFR Ready ฟรีหรือเปล่า?",
@@ -72,12 +72,12 @@ export default async function Home() {
           {
             question: "ข้อสอบ CEFR มีกี่ระดับ?",
             answer:
-              "CEFR มี 6 ระดับ: A1 (Beginner), A2 (Elementary), B1 (Intermediate), B2 (Upper-Intermediate), C1 (Advanced), C2 (Mastery) CEFR Ready ครอบคลุมทุกระดับตั้งแต่ A1 ถึง C2",
+              "CEFR มี 6 ระดับ: A1 (Beginner), A2 (Elementary), B1 (Intermediate), B2 (Upper-Intermediate), C1 (Advanced), C2 (Mastery) CEFR Ready เน้นแนวข้อสอบ A2",
           },
           {
             question: "คะแนนที่ต้องได้เพื่อผ่าน CEFR คือเท่าไร?",
             answer:
-              "ขึ้นอยู่กับมหาวิทยาลัยและสาขาวิชา เช่น มทส (SUT) กำหนดให้ต้องผ่านระดับ A2 ขึ้นไปก่อนสำเร็จการศึกษา บางมหาวิทยาลัยหรือบางสาขาอาจกำหนดสูงกว่านั้น ควรตรวจสอบกับมหาวิทยาลัยของคุณโดยตรงสำหรับข้อกำหนดล่าสุด CEFR Ready ช่วยฝึกทุกระดับเพื่อให้คุณมั่นใจก่อนสอบจริง",
+              "ขึ้นอยู่กับมหาวิทยาลัยและสาขาวิชา เช่น มทส (SUT) กำหนดให้ต้องผ่านระดับ A2 ขึ้นไปก่อนสำเร็จการศึกษา บางมหาวิทยาลัยหรือบางสาขาอาจกำหนดสูงกว่านั้น ควรตรวจสอบกับมหาวิทยาลัยของคุณโดยตรงสำหรับข้อกำหนดล่าสุด CEFR Ready ช่วยฝึกด้วยแนวข้อสอบ A2 เพื่อให้คุณมั่นใจก่อนสอบจริง และผลในเว็บเป็นการประเมินความพร้อมเบื้องต้น ไม่ใช่ผลสอบอย่างเป็นทางการ",
           },
         ])}
       />
@@ -91,7 +91,7 @@ export default async function Home() {
       {/* เราจะช่วยให้เพื่อนๆสอบผ่านได้อย่างไร? — design Figma 42:1656 */}
       <HomeHelp />
 
-      {/* ระดับคะแนน A1 - C2 — design Figma 42:1657 */}
+      {/* เตรียมความพร้อมสอบ A2 — design Figma 42:1657 */}
       <HomeLevels />
 
       {/* CTA Section — SEO target section (Figma 649:2328 อยู่ก่อน FAQ) */}

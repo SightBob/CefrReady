@@ -149,11 +149,11 @@ export default function HomeHelp() {
             <div className="flex items-center gap-[11px]">
               <span className="size-[18px] max-md:size-[16px] rounded-[50px] max-md:border-[5px] max-md:border-[#D4FFB2] bg-[#99DC65]" />
               <p className="text-[20px] max-md:text-[15px] font-bold text-[#6C6134] sm:text-[22px]">
-                รวมหลักการและเนื้อหาที่ออกสอบจริงให้
+                รวมหลักการและเนื้อหาที่ออกในแนวข้อสอบ A2 ให้
               </p>
             </div>
             <p className="max-w-[325px] max-md:w-full max-md:pl-[27px] max-md:pr-[10px] text-[18px] max-md:text-[14px] font-medium leading-[normal] text-[#706848]">
-              แก้ปัญหาทำข้อสอบไม่ได้ เพราะไม่รู้ หลักการสำคัญที่ออกสอบแบบตรงจุด
+              แก้ปัญหาทำข้อสอบไม่ได้ เพราะไม่รู้หลักการสำคัญที่ใช้ในแนวข้อสอบ A2 อย่างตรงจุด
             </p>
           </div>
         </div>

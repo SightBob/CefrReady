@@ -543,7 +543,7 @@ export default function TestLayout({
             onClick={() => setIsVerbBankOpen(false)}
             role="dialog"
             aria-modal="true"
-            aria-label="คลังกริยา 3 ช่องจากข้อสอบจริง"
+            aria-label="คลังกริยา 3 ช่องจากแนวข้อสอบ A2"
           >
             {/* ห่อการ์ดด้วย div ที่ไม่ scroll เลย — ถ้าให้ wrapper เป็น scroll
               container ปุ่ม X ที่ยื่น -right-3 จะถูกตัดและ CSS จะเปิด
