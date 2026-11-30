@@ -91,7 +91,7 @@ export default async function Home() {
       {/* เราจะช่วยให้เพื่อนๆสอบผ่านได้อย่างไร? — design Figma 42:1656 */}
       <HomeHelp />
 
-      {/* เตรียมความพร้อมสอบ A2 — design Figma 42:1657 */}
+      {/* ระดับคะแนน A1 - C2 — design Figma 42:1657 */}
       <HomeLevels />
 
       {/* CTA Section — SEO target section (Figma 649:2328 อยู่ก่อน FAQ) */}
