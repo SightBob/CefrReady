@@ -7,7 +7,6 @@ import { XCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import FocusFormQuestionCard from '@/components/FocusFormQuestionCard';
-import FocusMeaningConversationCard from '@/components/FocusMeaningConversationCard';
 import FormMeaningFillCard from '@/components/FormMeaningFillCard';
 import ExplanationText from '@/components/ExplanationText';
 import ListeningAudioPlayer from '@/components/ListeningAudioPlayer';
@@ -449,24 +448,28 @@ function ReviewQuestionCard({
         />
       );
 
-    case 'focus-meaning': {
-      const options = [q.optionA || '', q.optionB || '', q.optionC || '', q.optionD || ''].filter(Boolean);
-      const selectedIndex = ['A', 'B', 'C', 'D'].indexOf(item.userAnswer);
-      const correctIndex = q.correctAnswer ? ['A', 'B', 'C', 'D'].indexOf(q.correctAnswer) : -1;
-
+    case 'focus-meaning':
+      // ใช้การ์ดเดียวกับหน้าทำข้อสอบ (FocusFormQuestionCard accent="emerald")
+      // เพื่อให้ UI ของทุกพาร์ทเหมือนกัน — เดิมหน้านี้ใช้ FocusMeaningConversationCard
+      // ที่หน้าตาต่างจากหน้าสอบ (shadow/border, ไม่มีป้าย A–D, กล่องเฉลยคนละแบบ)
       return (
-        <FocusMeaningConversationCard
-          conversation={q.conversation || []}
-          question={q.questionText}
-          options={options}
-          selectedAnswer={selectedIndex >= 0 ? selectedIndex : null}
-          correctAnswer={correctIndex >= 0 ? correctIndex : null}
-          explanation={q.explanation || ''}
-          onAnswerSelect={() => {}}
+        <FocusFormQuestionCard
+          questionText={q.questionText}
+          options={[
+            { key: 'A', value: q.optionA || '' },
+            { key: 'B', value: q.optionB || '' },
+            { key: 'C', value: q.optionC || '' },
+            { key: 'D', value: q.optionD || '' },
+          ]}
+          selectedAnswer={item.userAnswer}
+          correctAnswer={q.correctAnswer}
+          explanation={q.explanation}
+          conversation={q.conversation ?? null}
+          onAnswerSelect={onAnswerSelect}
           disabled
+          accent="emerald"
         />
       );
-    }
 
     case 'form-meaning': {
       if (q.article) {
