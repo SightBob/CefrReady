@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { InstagramLogo } from '@phosphor-icons/react';
+import { FacebookLogo } from '@phosphor-icons/react';
 import { X } from 'lucide-react';
 
 /**
- * ประกาศแจก AI Tutor ฟรีผ่าน Instagram — แสดงเฉพาะหน้าแรกและหน้า /tests
+ * ประกาศแจก AI Tutor ฟรีผ่าน Facebook Page — แสดงเฉพาะหน้าแรกและหน้า /tests
  * (ไม่รบกวนหน้าทำข้อสอบ/อื่น ๆ)
  *
  * พฤติกรรม: ขึ้นทุกครั้งที่เข้าหน้านั้น จนกว่าผู้ใช้จะติ๊ก "ไม่ต้องแสดงอีก"
@@ -15,9 +15,9 @@ import { X } from 'lucide-react';
  *
  * เปลี่ยนเนื้อหา/รอบประกาศใหม่ = bump เวอร์ชันใน STORAGE_KEY
  */
-const STORAGE_KEY = 'cefr-ready:announcement:free-ai:v2';
+const STORAGE_KEY = 'cefr-ready:announcement:free-ai:v3';
 const SHOW_ON = new Set(['/', '/tests']);
-const INSTAGRAM_URL = 'https://www.instagram.com/cefr_ready/';
+const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61590152890102';
 
 export default function FreeAiAnnouncement() {
   const pathname = usePathname();
@@ -121,7 +121,7 @@ export default function FreeAiAnnouncement() {
                 1
               </span>
               <span className="text-[15px] leading-6 text-[#3E4A5C]">
-                ติดตาม Instagram <span className="font-semibold">@cefr_ready</span>
+                ติดตามเพจ Facebook <span className="font-semibold">CEFR Ready</span>
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -129,7 +129,7 @@ export default function FreeAiAnnouncement() {
                 2
               </span>
               <span className="text-[15px] leading-6 text-[#3E4A5C]">
-                ส่ง Gmail ที่ใช้สมัคร CEFR Ready มาทางแชต (DM) ของเรา
+                ส่ง Gmail ที่ใช้สมัคร CEFR Ready มาทางข้อความ (Messenger) ของเพจ
               </span>
             </li>
           </ol>
@@ -139,13 +139,13 @@ export default function FreeAiAnnouncement() {
           </p>
 
           <a
-            href={INSTAGRAM_URL}
+            href={FACEBOOK_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#5A95C6] px-4 text-[15px] font-bold text-white transition-colors hover:bg-[#4A85B6] active:bg-[#407AA8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A95C6] focus-visible:ring-offset-2"
           >
-            <InstagramLogo className="size-5" weight="fill" aria-hidden="true" />
-            ไปที่ Instagram
+            <FacebookLogo className="size-5" weight="fill" aria-hidden="true" />
+            ไปที่ Facebook
           </a>
 
           <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-[12px] px-2 text-[14px] font-medium text-slate-600 transition-colors hover:bg-slate-50">
