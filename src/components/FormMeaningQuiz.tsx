@@ -11,6 +11,7 @@ import { ApiError, apiFetch } from '@/lib/api-fetch';
 import { usePostHog } from '@/lib/posthog';
 import { estimateCefrLevel } from '@/lib/cefr-estimator';
 import { clearBlankAnswers, loadBlankAnswers, saveBlankAnswers } from '@/lib/test-progress';
+import { mergeArticles } from '@/lib/form-meaning-merge';
 import type { Blank } from '@/types/test';
 
 export interface FormMeaningQuestionData {
@@ -67,43 +68,11 @@ export default function FormMeaningQuiz({
     saveBlankAnswers(sectionId, setId, answers);
   }, [answers, demo, sectionId, setId]);
 
-  // Combine all articles into one, re-numbering blanks globally
-  const combinedArticle = useMemo(() => {
-    const allBlanks: Blank[] = [];
-    let combinedText = '';
-    let globalBlankId = 1;
-    questions.forEach((q, index) => {
-      if (q.article) {
-        let text = q.article.text;
-        q.article.blanks.forEach((blank) => {
-          const oldPh = `{{${blank.id}}}`;
-          const newPh = `{{${globalBlankId}}}`;
-          text = text.replace(oldPh, newPh);
-          allBlanks.push({ id: globalBlankId, correctAnswer: blank.correctAnswer, hint: blank.hint });
-          globalBlankId++;
-        });
-        if (index > 0) combinedText += ' ';
-        combinedText += text;
-      }
-    });
-    const titles = questions.map((q) => q.article?.title).filter((t): t is string => !!t);
-    const uniqueTitles = [...new Set(titles)];
-    return { title: uniqueTitles.length > 0 ? uniqueTitles.join(' • ') : setName, text: combinedText, blanks: allBlanks };
-  }, [questions, setName]);
-
-  const globalToOriginal = useMemo(() => {
-    const map = new Map<number, { questionId: number; originalBlankId: number }>();
-    let globalBlankId = 1;
-    questions.forEach((q) => {
-      if (q.article) {
-        q.article.blanks.forEach((blank) => {
-          map.set(globalBlankId, { questionId: q.id, originalBlankId: blank.id });
-          globalBlankId++;
-        });
-      }
-    });
-    return map;
-  }, [questions]);
+  // รวมบทความทั้งหมดเป็นบทความเดียว + renumber ช่อง (logic อยู่ใน mergeArticles)
+  const { article: combinedArticle, globalToOriginal } = useMemo(
+    () => mergeArticles(questions, setName),
+    [questions, setName],
+  );
 
   const totalBlanks = combinedArticle.blanks.length;
   const answeredCount = Object.keys(answers).filter((k) => answers[parseInt(k)]).length;
