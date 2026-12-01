@@ -16,7 +16,7 @@ import { getCachedSections } from '@/lib/sections';
 type Part = {
   sectionId: string;
   title: string;
-  desc: (setCount: number) => string;
+  desc: string;
 };
 
 const FALLBACK_SET_COUNT = 9; // เผื่อ DB ล้มเหลว — ค่าเดิมเชิงกราฟิกจาก Figma
@@ -25,22 +25,22 @@ const PARTS: Part[] = [
   {
     sectionId: 'focus-form',
     title: 'Focus on Form',
-    desc: () => 'หมวดนี้จะครอบคลุมเนื้อหาการสอบทั้ง 4 หมวดหมู่',
+    desc: 'แกรมม่าและโครงสร้างประโยค\nเลือกคำตอบที่ถูกต้อง',
   },
   {
     sectionId: 'focus-meaning',
     title: 'Focus on Meaning',
-    desc: (n) => `เติมคำในช่องว่าง มีทั้งหมด ${n} เซ็ต ให้ลองทำ`,
+    desc: 'ไวยากรณ์และความหมาย\nอ่านบทสนทนาแล้วเลือกคำตอบ',
   },
   {
     sectionId: 'form-meaning',
     title: 'Form & Meaning',
-    desc: () => 'ระดับ A2 - B1 เป็นข้อสอบเกี่ยวกับบทสนทนา',
+    desc: 'คำศัพท์ตามสถานการณ์\nเติมคำในช่องว่างให้ถูกบริบท',
   },
   {
     sectionId: 'listening',
     title: 'Listening',
-    desc: () => 'ระดับ A1 - A2 เนื้อหาจะมาจาก focus on form',
+    desc: 'ฟังบทสนทนา\nฟังเสียงแล้วตอบคำถาม',
   },
 ];
 
@@ -56,7 +56,7 @@ function PartCard({
       className={`flex flex-col gap-[21px] rounded-[20px] border-[1.4px] border-[#DEEBF6] bg-white px-[21px] py-[20px] shadow-[3px_4px_0px_#DEEBF6] ${className}`}
     >
       <p className="text-[18px] font-semibold text-[#334155]">{title}</p>
-      <p className="min-h-[51px] text-[14px] font-medium leading-[normal] text-[#53657F]">{desc}</p>
+      <p className="min-h-[51px] whitespace-pre-line text-[14px] font-medium leading-[normal] text-[#53657F]">{desc}</p>
       <div className="flex items-center justify-between gap-[12px]">
         <div className="flex items-center gap-[12px]">
           <span className="flex items-center gap-[4px]">
@@ -98,7 +98,7 @@ export default async function HomeTestParts() {
     <PartCard
       key={part.title}
       title={part.title}
-      desc={part.desc(setCountOf(part.sectionId))}
+      desc={part.desc}
       setCount={setCountOf(part.sectionId)}
       className="w-[298px] shrink-0 snap-center"
     />
@@ -119,7 +119,7 @@ export default async function HomeTestParts() {
           <PartCard
             key={part.title}
             title={part.title}
-            desc={part.desc(setCountOf(part.sectionId))}
+            desc={part.desc}
             setCount={setCountOf(part.sectionId)}
           />
         ))}
