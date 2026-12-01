@@ -19,7 +19,11 @@ export async function GET(request: NextRequest) {
     // --- Overview stats ---
     const [[totalUsers], [totalAttempts], testTypeList] = await Promise.all([
       db.select({ count: count() }).from(users),
-      db.select({ count: count() }).from(testAttempts),
+      db.select({
+        count: count(),
+        // ผู้ที่เคยเริ่มทำอย่างน้อย 1 ครั้ง (รวมรอบที่ยกเลิก) — ใช้กับ funnel
+        distinctUsers: sql<number>`COUNT(DISTINCT ${testAttempts.userId})`,
+      }).from(testAttempts),
       db.select().from(testTypes),
     ]);
 
@@ -29,7 +33,8 @@ export async function GET(request: NextRequest) {
       .select({
         avg: sql<number>`ROUND(AVG(CAST(${testAttempts.score} AS NUMERIC)), 1)`,
       })
-      .from(testAttempts),
+      .from(testAttempts)
+      .where(sql`${testAttempts.status} = 'completed' AND ${testAttempts.score} IS NOT NULL`),
 
     // --- Attempts per test type ---
     db
@@ -67,7 +72,7 @@ export async function GET(request: NextRequest) {
         count: count(),
       })
       .from(testAttempts)
-      .where(sql`${testAttempts.score} IS NOT NULL`)
+      .where(sql`${testAttempts.status} = 'completed' AND ${testAttempts.score} IS NOT NULL`)
       .groupBy(sql`
         CASE
           WHEN CAST(${testAttempts.score} AS NUMERIC) < 50 THEN 'Below 50%'
@@ -85,6 +90,9 @@ export async function GET(request: NextRequest) {
         avgScore: sql<number>`ROUND(AVG(CAST(${testAttempts.score} AS NUMERIC)), 1)`,
       })
       .from(testAttempts)
+      // เฉพาะรอบที่ทำสำเร็จและมีคะแนน — attempt ที่ยกเลิกมี score เป็น NULL
+      // และถ้าไม่กรองจะติดอันดับต้นเพราะ Postgres เรียง NULL ขึ้นก่อนใน ORDER BY ... DESC
+      .where(sql`${testAttempts.status} = 'completed' AND ${testAttempts.score} IS NOT NULL`)
       .groupBy(testAttempts.userId)
       .having(sql`COUNT(*) >= 3`)
       .orderBy(sql`AVG(CAST(${testAttempts.score} AS NUMERIC)) DESC`)
@@ -104,6 +112,7 @@ export async function GET(request: NextRequest) {
     const userMap = new Map(topUsers.map((u) => [u.id, u]));
     const topPerformersHydrated = topPerformers.map((p) => ({
       ...p,
+      avgScore: Number(p.avgScore),
       user: userMap.get(p.userId) ?? null,
     }));
 
@@ -111,8 +120,177 @@ export async function GET(request: NextRequest) {
     const testTypeMap = new Map(testTypeList.map((t) => [t.id, t.name]));
     const attemptsByTypeNamed = attemptsByType.map((a) => ({
       ...a,
+      avgScore: Number(a.avgScore),
       testTypeName: testTypeMap.get(a.testTypeId) ?? a.testTypeId,
     }));
+
+    // ─── ภาพรวมเชิงวิเคราะห์: เทียบ 30 วัน, retention, รายพาร์ท, รายสัปดาห์, progression ───
+    // ทุก aggregate รันพร้อมกันเพื่อลด round-trip ไป Neon (pool ฝั่ง worker = 3)
+    const [
+      activityComparisonRows,
+      newUsersComparisonRows,
+      retentionCohortRows,
+      perPartRecentRows,
+      weeklyActivityRows,
+      progressionRows,
+    ] = await Promise.all([
+      // 30 วันล่าสุด vs 30 วันก่อนหน้า — ขนาดการใช้งานและทิศทาง
+      db
+        .select({
+          activeUsers30d: sql<number>`COUNT(DISTINCT ${testAttempts.userId}) FILTER (WHERE ${testAttempts.status} = 'completed' AND ${testAttempts.completedAt} >= NOW() - INTERVAL '30 days')`,
+          activeUsersPrev30d: sql<number>`COUNT(DISTINCT ${testAttempts.userId}) FILTER (WHERE ${testAttempts.status} = 'completed' AND ${testAttempts.completedAt} >= NOW() - INTERVAL '60 days' AND ${testAttempts.completedAt} < NOW() - INTERVAL '30 days')`,
+          completed30d: sql<number>`COUNT(*) FILTER (WHERE ${testAttempts.status} = 'completed' AND ${testAttempts.completedAt} >= NOW() - INTERVAL '30 days')`,
+          completedPrev30d: sql<number>`COUNT(*) FILTER (WHERE ${testAttempts.status} = 'completed' AND ${testAttempts.completedAt} >= NOW() - INTERVAL '60 days' AND ${testAttempts.completedAt} < NOW() - INTERVAL '30 days')`,
+          cancelled30d: sql<number>`COUNT(*) FILTER (WHERE ${testAttempts.status} = 'cancelled' AND ${testAttempts.updatedAt} >= NOW() - INTERVAL '30 days')`,
+          // "ทำไม่จบ" ที่เชื่อถือได้: สถานะ cancelled อย่างเดียวมี draft ที่ระบบปิดอัตโนมัติ
+          // หลังผู้ใช้ทำชุดเดิมสำเร็จปนอยู่จำนวนมาก (เช่น start ใหม่แล้วส่งชุดใหม่)
+          // จึงนับเฉพาะ cancelled ที่ไม่มีชุดเดียวกันที่ทำสำเร็จภายหลัง + draft ที่ค้างเกิน 1 วัน
+          notFinished30d: sql<number>`(
+            COUNT(*) FILTER (WHERE ${testAttempts.status} = 'cancelled'
+              AND ${testAttempts.updatedAt} >= NOW() - INTERVAL '30 days'
+              AND NOT EXISTS (
+                SELECT 1 FROM test_attempts t
+                WHERE t.user_id = test_attempts.user_id
+                  AND t.test_type_id = test_attempts.test_type_id
+                  AND t.test_set_id IS NOT DISTINCT FROM test_attempts.test_set_id
+                  AND t.status = 'completed'
+              ))
+            + COUNT(*) FILTER (WHERE ${testAttempts.status} = 'in_progress'
+              AND COALESCE(${testAttempts.lastActivityAt}, ${testAttempts.startedAt}) >= NOW() - INTERVAL '30 days'
+              AND COALESCE(${testAttempts.lastActivityAt}, ${testAttempts.startedAt}) < NOW() - INTERVAL '1 day'
+              AND NOT EXISTS (
+                SELECT 1 FROM test_attempts t
+                WHERE t.user_id = test_attempts.user_id
+                  AND t.test_type_id = test_attempts.test_type_id
+                  AND t.test_set_id IS NOT DISTINCT FROM test_attempts.test_set_id
+                  AND t.status = 'completed'
+              ))
+          )`,
+          avgScore30d: sql<number | null>`ROUND(AVG(CAST(${testAttempts.score} AS NUMERIC)) FILTER (WHERE ${testAttempts.status} = 'completed' AND ${testAttempts.completedAt} >= NOW() - INTERVAL '30 days'), 1)`,
+          avgScorePrev30d: sql<number | null>`ROUND(AVG(CAST(${testAttempts.score} AS NUMERIC)) FILTER (WHERE ${testAttempts.status} = 'completed' AND ${testAttempts.completedAt} >= NOW() - INTERVAL '60 days' AND ${testAttempts.completedAt} < NOW() - INTERVAL '30 days'), 1)`,
+        })
+        .from(testAttempts),
+
+      // ผู้สมัครใหม่ 30 วันล่าสุด vs 30 วันก่อนหน้า
+      db
+        .select({
+          newUsers30d: sql<number>`COUNT(*) FILTER (WHERE ${users.createdAt} >= NOW() - INTERVAL '30 days')`,
+          newUsersPrev30d: sql<number>`COUNT(*) FILTER (WHERE ${users.createdAt} >= NOW() - INTERVAL '60 days' AND ${users.createdAt} < NOW() - INTERVAL '30 days')`,
+        })
+        .from(users),
+
+      // Retention แบบ cohort เดียวกัน: เอาเฉพาะคนที่เริ่มทำครั้งแรก ≥30 วันแล้ว
+      // แล้วดูว่ากลับมาทำอีกครั้งภายใน 1 / 7 / 30 วันหรือไม่
+      // (ถ้าไม่กรอง cohort ให้พร้อมกัน คนใหม่จะทำให้ตัวเลข 30 วันดูแย่กว่าความจริง)
+      db
+        .select({
+          cohort: count(),
+          returned1d: sql<number>`COUNT(*) FILTER (WHERE EXISTS (
+            SELECT 1 FROM test_attempts ta
+            WHERE ta.user_id = first_attempts.user_id
+              AND ta.status = 'completed'
+              AND ta.completed_at > first_attempts.first_at
+              AND ta.completed_at <= first_attempts.first_at + INTERVAL '1 day'
+          ))`,
+          returned7d: sql<number>`COUNT(*) FILTER (WHERE EXISTS (
+            SELECT 1 FROM test_attempts ta
+            WHERE ta.user_id = first_attempts.user_id
+              AND ta.status = 'completed'
+              AND ta.completed_at > first_attempts.first_at
+              AND ta.completed_at <= first_attempts.first_at + INTERVAL '7 days'
+          ))`,
+          returned30d: sql<number>`COUNT(*) FILTER (WHERE EXISTS (
+            SELECT 1 FROM test_attempts ta
+            WHERE ta.user_id = first_attempts.user_id
+              AND ta.status = 'completed'
+              AND ta.completed_at > first_attempts.first_at
+              AND ta.completed_at <= first_attempts.first_at + INTERVAL '30 days'
+          ))`,
+        })
+        .from(sql`(
+          SELECT user_id, MIN(completed_at) AS first_at
+          FROM test_attempts
+          WHERE status = 'completed'
+          GROUP BY user_id
+        ) AS first_attempts`)
+        .where(sql`first_attempts.first_at <= NOW() - INTERVAL '30 days'`),
+
+      // ผลรายพาร์ท 60 วันล่าสุด (ไม่รวม Full Mock Exam ซึ่งมีหน้าของตัวเอง)
+      db
+        .select({
+          testTypeId: testAttempts.testTypeId,
+          users: sql<number>`COUNT(DISTINCT ${testAttempts.userId}) FILTER (WHERE ${testAttempts.status} = 'completed')`,
+          completed: sql<number>`COUNT(*) FILTER (WHERE ${testAttempts.status} = 'completed')`,
+          cancelled: sql<number>`COUNT(*) FILTER (WHERE ${testAttempts.status} = 'cancelled')`,
+          inProgress: sql<number>`COUNT(*) FILTER (WHERE ${testAttempts.status} = 'in_progress')`,
+          notFinished: sql<number>`(
+            COUNT(*) FILTER (WHERE ${testAttempts.status} = 'cancelled'
+              AND NOT EXISTS (
+                SELECT 1 FROM test_attempts t
+                WHERE t.user_id = test_attempts.user_id
+                  AND t.test_type_id = test_attempts.test_type_id
+                  AND t.test_set_id IS NOT DISTINCT FROM test_attempts.test_set_id
+                  AND t.status = 'completed'
+              ))
+            + COUNT(*) FILTER (WHERE ${testAttempts.status} = 'in_progress'
+              AND COALESCE(${testAttempts.lastActivityAt}, ${testAttempts.startedAt}) < NOW() - INTERVAL '1 day'
+              AND NOT EXISTS (
+                SELECT 1 FROM test_attempts t
+                WHERE t.user_id = test_attempts.user_id
+                  AND t.test_type_id = test_attempts.test_type_id
+                  AND t.test_set_id IS NOT DISTINCT FROM test_attempts.test_set_id
+                  AND t.status = 'completed'
+              ))
+          )`,
+          avgScore: sql<number | null>`ROUND(AVG(CAST(${testAttempts.score} AS NUMERIC)) FILTER (WHERE ${testAttempts.status} = 'completed'), 1)`,
+        })
+        .from(testAttempts)
+        .where(sql`${testAttempts.testTypeId} <> 'full-test'
+          AND COALESCE(${testAttempts.completedAt}, ${testAttempts.updatedAt}) >= NOW() - INTERVAL '60 days'`)
+        .groupBy(testAttempts.testTypeId),
+
+      // 12 สัปดาห์ล่าสุด — เห็นการเติบโตเกินกว่าช่วง 30 วันที่กราฟเดิมครอบคลุม
+      db
+        .select({
+          weekStart: sql<string>`TO_CHAR(DATE_TRUNC('week', ${testAttempts.completedAt}), 'YYYY-MM-DD')`,
+          attempts: count(),
+          activeUsers: sql<number>`COUNT(DISTINCT ${testAttempts.userId})`,
+        })
+        .from(testAttempts)
+        .where(sql`${testAttempts.status} = 'completed'
+          AND ${testAttempts.completedAt} >= DATE_TRUNC('week', NOW()) - INTERVAL '11 weeks'`)
+        .groupBy(sql`DATE_TRUNC('week', ${testAttempts.completedAt})`)
+        .orderBy(sql`DATE_TRUNC('week', ${testAttempts.completedAt})`),
+
+      // แนวโน้มการเรียนรู้: ครั้งแรก vs ครั้งล่าสุดของคนที่ทำพาร์ทเดิม ≥3 ครั้ง
+      // ใช้ข้อมูลตั้งแต่ 2026-10-01 ตาม docs/analytics-data-quality.md
+      // (ก่อนหน้านั้นคำตอบรายข้อหายไม่สม่ำเสมอ ทำให้เทียบความยากของชุดไม่ได้)
+      db
+        .select({
+          testTypeId: sql<string>`ranked.test_type_id`,
+          users: count(),
+          firstAvg: sql<number>`ROUND(AVG(CASE WHEN ranked.rf = 1 THEN ranked.score END)::numeric, 1)`,
+          lastAvg: sql<number>`ROUND(AVG(CASE WHEN ranked.rl = 1 THEN ranked.score END)::numeric, 1)`,
+        })
+        .from(sql`(
+          SELECT user_id, test_type_id, score,
+            ROW_NUMBER() OVER (PARTITION BY user_id, test_type_id ORDER BY completed_at) AS rf,
+            ROW_NUMBER() OVER (PARTITION BY user_id, test_type_id ORDER BY completed_at DESC) AS rl,
+            COUNT(*) OVER (PARTITION BY user_id, test_type_id) AS n
+          FROM test_attempts
+          WHERE status = 'completed'
+            AND completed_at >= '2026-10-01'
+            AND score IS NOT NULL
+            AND test_type_id <> 'full-test'
+        ) AS ranked`)
+        .where(sql`ranked.n >= 3 AND (ranked.rf = 1 OR ranked.rl = 1)`)
+        .groupBy(sql`ranked.test_type_id`),
+    ]);
+
+    const activityComparison = activityComparisonRows[0];
+    const newUsersComparison = newUsersComparisonRows[0];
+    const retentionCohort = retentionCohortRows[0];
+    const progressionByType = new Map(progressionRows.map((p) => [p.testTypeId, p]));
 
     // ─── New analytics queries (run in parallel where possible) ───────────────
 
@@ -255,17 +433,19 @@ export async function GET(request: NextRequest) {
           avgScore: sql<number>`ROUND(AVG(CAST(${testAttempts.score} AS NUMERIC)), 1)`,
         })
         .from(testAttempts)
+        .where(sql`${testAttempts.status} = 'completed' AND ${testAttempts.score} IS NOT NULL`)
         .groupBy(testAttempts.userId),
 
-      // 6b. Attempt-count distribution — completed attempts per user, bucketed
+      // 6b. Completed attempts per user × test type — ใช้ทั้ง distribution และ funnel
       db
         .select({
           userId: testAttempts.userId,
+          testTypeId: testAttempts.testTypeId,
           cnt: count(),
         })
         .from(testAttempts)
         .where(sql`${testAttempts.status} = 'completed'`)
-        .groupBy(testAttempts.userId),
+        .groupBy(testAttempts.userId, testAttempts.testTypeId),
 
       // 7. Full Mock Exam analytics
       db
@@ -281,6 +461,7 @@ export async function GET(request: NextRequest) {
           currentLevels: testAttempts.currentLevels,
           startedAt: testAttempts.startedAt,
           completedAt: testAttempts.completedAt,
+          lastActivityAt: testAttempts.lastActivityAt,
         })
         .from(testAttempts)
         .where(sql`${testAttempts.testTypeId} = 'full-test'`)
@@ -302,30 +483,65 @@ export async function GET(request: NextRequest) {
       { bucket: '11–20 ครั้ง', test: (n: number) => n >= 11 && n <= 20 },
       { bucket: 'มากกว่า 20 ครั้ง', test: (n: number) => n > 20 },
     ];
+    // รวมจำนวนครั้งต่อคน (แถวถูกแบ่งตาม test type)
+    const attemptsByUser = new Map<string, number>();
+    const practicePartsByUser = new Map<string, Set<string>>();
+    for (const row of completedAttemptsPerUser) {
+      attemptsByUser.set(row.userId, (attemptsByUser.get(row.userId) ?? 0) + Number(row.cnt));
+      if (row.testTypeId !== 'full-test') {
+        const parts = practicePartsByUser.get(row.userId) ?? new Set<string>();
+        parts.add(row.testTypeId);
+        practicePartsByUser.set(row.userId, parts);
+      }
+    }
+
     const attemptBucketCounts = ATTEMPT_BUCKET_DEFS.map(() => 0);
-    for (const u of completedAttemptsPerUser) {
-      const idx = ATTEMPT_BUCKET_DEFS.findIndex((b) => b.test(Number(u.cnt)));
+    for (const n of attemptsByUser.values()) {
+      const idx = ATTEMPT_BUCKET_DEFS.findIndex((b) => b.test(n));
       if (idx >= 0) attemptBucketCounts[idx]++;
     }
     // Users with zero completed attempts = total users minus users with any completed attempt
-    attemptBucketCounts[0] = (totalUsers?.count ?? 0) - completedAttemptsPerUser.length;
+    attemptBucketCounts[0] = (totalUsers?.count ?? 0) - attemptsByUser.size;
     const attemptCountDistribution = ATTEMPT_BUCKET_DEFS.map((b, i) => ({
       bucket: b.bucket,
       count: attemptBucketCounts[i],
     }));
+
+    // Funnel ผู้เรียน — นับผู้ใช้ไม่ซ้ำในแต่ละขั้น
+    let usersWith3Attempts = 0;
+    let usersWith5Attempts = 0;
+    for (const n of attemptsByUser.values()) {
+      if (n >= 3) usersWith3Attempts++;
+      if (n >= 5) usersWith5Attempts++;
+    }
+    let usersWith3Parts = 0;
+    for (const parts of practicePartsByUser.values()) {
+      if (parts.size >= 3) usersWith3Parts++;
+    }
+    const registeredUsers = Number(totalUsers?.count ?? 0);
+    const usersWhoStarted = Number(totalAttempts?.distinctUsers ?? 0);
 
     // 7. Full Mock Exam analytics — query already fetched above
     const totalFullTests = fullTestAttempts.length;
     const completedFullTests = fullTestAttempts.filter((a) => a.status === 'completed');
     const inProgressFullTests = fullTestAttempts.filter((a) => a.status === 'in_progress').length;
     const completedCount = completedFullTests.length;
-    const cancelledCount = totalFullTests - completedCount - inProgressFullTests;
+    // in_progress ที่ไม่มีความเคลื่อนไหวเกิน 24 ชม. = ค้าง/ทิ้ง ไม่ใช่ "กำลังทำ"
+    // (ข้อมูลจริงมี full test ค้างตั้งแต่ มิ.ย. 2026 — ถ้านับรวมจะเห็น "กำลังทำ 125" ทั้งที่ไม่มีใครทำอยู่)
+    const activeInProgressFullTests = fullTestAttempts.filter((a) =>
+      a.status === 'in_progress'
+      && a.lastActivityAt != null
+      && a.lastActivityAt.getTime() >= Date.now() - 24 * 60 * 60 * 1000,
+    ).length;
+    const staleInProgressCount = inProgressFullTests - activeInProgressFullTests;
+    const cancelledCount = totalFullTests - completedCount - activeInProgressFullTests;
 
     const completionRate = totalFullTests > 0 ? Math.round((completedCount / totalFullTests) * 1000) / 10 : 0;
 
+    // คะแนน 0% เป็นผลสอบที่ถูกต้อง (ทำแล้วไม่ได้เลย) — ต้องไม่ถูกตัดออกจากค่าเฉลี่ย
     const fullTestScores = completedFullTests
-      .map((a) => parseFloat(a.score ?? '0'))
-      .filter((s) => s > 0);
+      .map((a) => parseFloat(a.score ?? 'NaN'))
+      .filter((s) => Number.isFinite(s));
     const fullTestAvgScore = fullTestScores.length > 0
       ? Math.round((fullTestScores.reduce((s, v) => s + v, 0) / fullTestScores.length) * 10) / 10
       : 0;
@@ -395,7 +611,8 @@ export async function GET(request: NextRequest) {
     const fullTestAnalytics = {
       totalAttempts: totalFullTests,
       completedCount,
-      inProgressCount: inProgressFullTests,
+      inProgressCount: activeInProgressFullTests,
+      staleInProgressCount,
       cancelledCount,
       completionRate,
       avgScore: fullTestAvgScore,
@@ -411,16 +628,85 @@ export async function GET(request: NextRequest) {
       }),
     };
 
+    // ─── ประกอบข้อมูลสำหรับส่วน "ข้อสรุปสำคัญ" ฝั่งหน้าเว็บ ─────────────────
+    const completed30d = Number(activityComparison?.completed30d ?? 0);
+    const cancelled30d = Number(activityComparison?.cancelled30d ?? 0);
+    const notFinished30d = Number(activityComparison?.notFinished30d ?? 0);
+    const finished30d = completed30d + notFinished30d;
+
+    const analytics = {
+      windowDays: 60,
+      activity: {
+        activeUsers30d: Number(activityComparison?.activeUsers30d ?? 0),
+        activeUsersPrev30d: Number(activityComparison?.activeUsersPrev30d ?? 0),
+        completed30d,
+        completedPrev30d: Number(activityComparison?.completedPrev30d ?? 0),
+        cancelled30d,
+        notFinished30d,
+        finishRate30d: finished30d > 0 ? Math.round((completed30d / finished30d) * 1000) / 10 : 0,
+        newUsers30d: Number(newUsersComparison?.newUsers30d ?? 0),
+        newUsersPrev30d: Number(newUsersComparison?.newUsersPrev30d ?? 0),
+        avgScore30d: activityComparison?.avgScore30d == null ? null : Number(activityComparison.avgScore30d),
+        avgScorePrev30d: activityComparison?.avgScorePrev30d == null ? null : Number(activityComparison.avgScorePrev30d),
+      },
+      retention: {
+        cohort: Number(retentionCohort?.cohort ?? 0),
+        returned1d: Number(retentionCohort?.returned1d ?? 0),
+        returned7d: Number(retentionCohort?.returned7d ?? 0),
+        returned30d: Number(retentionCohort?.returned30d ?? 0),
+      },
+      funnel: {
+        registered: registeredUsers,
+        started: usersWhoStarted,
+        attempts3: usersWith3Attempts,
+        attempts5: usersWith5Attempts,
+        parts3: usersWith3Parts,
+      },
+      neverStarted: Math.max(0, registeredUsers - usersWhoStarted),
+      perPart: perPartRecentRows.map((p) => {
+        const prog = progressionByType.get(p.testTypeId);
+        const notFinished = Number(p.notFinished);
+        const finished = Number(p.completed) + notFinished;
+        return {
+          testTypeId: p.testTypeId,
+          testTypeName: testTypeMap.get(p.testTypeId) ?? p.testTypeId,
+          users: Number(p.users),
+          completed: Number(p.completed),
+          cancelled: Number(p.cancelled),
+          notFinished,
+          inProgress: Number(p.inProgress),
+          notFinishedRate: finished > 0 ? Math.round((notFinished / finished) * 1000) / 10 : 0,
+          avgScore: p.avgScore == null ? null : Number(p.avgScore),
+          progression: prog
+            ? {
+                users: Number(prog.users),
+                firstAvg: Number(prog.firstAvg),
+                lastAvg: Number(prog.lastAvg),
+                delta: Math.round((Number(prog.lastAvg) - Number(prog.firstAvg)) * 10) / 10,
+              }
+            : null,
+        };
+      }),
+      weekly: weeklyActivityRows.map((w) => ({
+        weekStart: w.weekStart,
+        attempts: Number(w.attempts),
+        activeUsers: Number(w.activeUsers),
+      })),
+    };
+
     return NextResponse.json({
       success: true,
       data: {
         overview: {
           totalUsers: totalUsers?.count ?? 0,
           totalAttempts: totalAttempts?.count ?? 0,
-          overallAvgScore: overallAvg?.avg ?? 0,
+          overallAvgScore: overallAvg?.avg == null ? 0 : Number(overallAvg.avg),
         },
         attemptsByType: attemptsByTypeNamed,
-        attemptsOverTime,
+        attemptsOverTime: attemptsOverTime.map((d) => ({
+          ...d,
+          avgScore: Number(d.avgScore),
+        })),
         scoreDistribution,
         topPerformers: topPerformersHydrated,
         // New sections
@@ -449,6 +735,7 @@ export async function GET(request: NextRequest) {
         })),
         attemptCountDistribution,
         fullTestAnalytics,
+        analytics,
       },
     });
   } catch (err) {

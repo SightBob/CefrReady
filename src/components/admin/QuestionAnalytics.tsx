@@ -144,6 +144,9 @@ export function QuestionAnalytics({
       <p className="text-xs text-slate-400 mb-3">
         สถิติด้านล่างนับเฉพาะคำตอบที่ส่งหลังโจทย์ถูกแก้ — คำตอบก่อนแก้ไม่ถูกนับ เพราะคำนวณด้วยเฉลยเวอร์ชันเก่า
       </p>
+      <p className="text-xs text-slate-400 mb-3">
+        Form &amp; Meaning นับเป็นชุด (ตอบถูกทุกช่องจึงถือว่าถูก) — ตัวเลขจึงเทียบกับพาร์ทที่คิดรายข้อไม่ได้
+      </p>
       {answerWindow.totalAnswers > 0 && (
         <p className="text-xs text-slate-500 mb-3">
           อิงจาก {answerWindow.totalAnswers.toLocaleString()} คำตอบ

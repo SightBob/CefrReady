@@ -5,16 +5,23 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
-  ArrowLeft, BarChart3, Users, Target, TrendingUp,
-  Award, Loader2, RefreshCw, Download, UserPlus,
-  UserCheck, AlertCircle, CheckCircle, Clock,
-  Activity, ClipboardCheck, Timer, XCircle,
-  PlayCircle,
+  ArrowLeft, BarChart3, Target, Award, Loader2, RefreshCw, Download,
+  AlertCircle, CheckCircle, Clock, ClipboardCheck, Timer, XCircle,
+  PlayCircle, Info,
 } from 'lucide-react';
 const QuestionAnalytics = dynamic(
   () => import('@/components/admin/QuestionAnalytics').then((m) => m.QuestionAnalytics),
   { ssr: false, loading: () => <ChartSkeleton className="h-[21.5rem]" /> },
 );
+import {
+  ReportKpis,
+  ReportInsightCards,
+  PartPerformanceTable,
+  LearnerFunnel,
+  WeeklyActivityChart,
+  RetentionCard,
+  type ReportsAnalytics,
+} from '@/components/admin/ReportInsights';
 import { estimateCefrLevel } from '@/lib/cefr-estimator';
 import { getReadiness } from '@/lib/readiness';
 import LoadError from '@/components/admin/LoadError';
@@ -74,6 +81,7 @@ interface ReportData {
     totalAttempts: number;
     completedCount: number;
     inProgressCount: number;
+    staleInProgressCount: number;
     cancelledCount: number;
     completionRate: number;
     avgScore: number;
@@ -96,6 +104,7 @@ interface ReportData {
       user: { id: string; name: string | null; email: string; image: string | null } | null;
     }>;
   };
+  analytics: ReportsAnalytics;
 }
 
 const BUCKET_ORDER = ['Below 50%', '50–69%', '70–89%', '90–100%'];
@@ -104,13 +113,6 @@ const BUCKET_COLORS: Record<string, string> = {
   '50–69%': 'bg-amber-400',
   '70–89%': 'bg-emerald-400',
   '90–100%': 'bg-blue-500',
-};
-const TYPE_COLORS: Record<string, string> = {
-  'focus-form':    'bg-blue-500',
-  'focus-meaning':  'bg-emerald-500',
-  'form-meaning':   'bg-purple-500',
-  'listening':      'bg-orange-500',
-  'full-test':      'bg-rose-500',
 };
 const CEFR_COLORS: Record<string, string> = {
   A1: '#EF4444', A2: '#F97316', B1: '#EAB308',
@@ -155,8 +157,6 @@ export default function AdminReportsPage() {
   }, []);
 
   // Bar chart max values
-  const maxAttempts = Math.max(...(data?.attemptsByType.map((t) => t.attempts) ?? [1]), 1);
-  const maxDaily    = Math.max(...(data?.attemptsOverTime.map((d) => d.attempts) ?? [1]), 1);
   const totalDist   = data?.scoreDistribution.reduce((s, b) => s + b.count, 0) ?? 0;
 
   const maxCefr = Math.max(...(data?.cefrDistribution.map((c) => c.count) ?? [1]), 1);
@@ -169,7 +169,7 @@ export default function AdminReportsPage() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
           <div>
             <Link href="/admin" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-700 text-sm mb-3 transition-colors">
               <ArrowLeft className="w-4 h-4" /> กลับ Admin
@@ -181,9 +181,10 @@ export default function AdminReportsPage() {
               รายงานภาพรวม
             </h1>
             <p className="text-slate-500 mt-1">
-              {lastUpdated
-                ? `อัพเดตล่าสุด: ${lastUpdated.toLocaleTimeString('th-TH')}`
+              {data
+                ? `ผู้ใช้ทั้งหมด ${data.overview.totalUsers.toLocaleString('th-TH')} คน · เริ่มทำ ${data.overview.totalAttempts.toLocaleString('th-TH')} ครั้ง`
                 : 'สถิติการทดสอบและผลลัพธ์ของผู้ใช้ทั้งหมด'}
+              {lastUpdated && ` · อัพเดตล่าสุด ${lastUpdated.toLocaleTimeString('th-TH')}`}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -215,136 +216,44 @@ export default function AdminReportsPage() {
         ) : (
           <div className="space-y-6">
 
-            {/* ─── Overview Cards ─── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <StatCard
-                icon={<Users className="w-6 h-6 text-purple-600" />}
-                bg="bg-purple-50"
-                label="ผู้ใช้ทั้งหมด"
-                value={data.overview.totalUsers.toLocaleString()}
-              />
-              <StatCard
-                icon={<Target className="w-6 h-6 text-blue-600" />}
-                bg="bg-blue-50"
-                label="การทดสอบทั้งหมด"
-                value={data.overview.totalAttempts.toLocaleString()}
-              />
-              <StatCard
-                icon={<TrendingUp className="w-6 h-6 text-emerald-600" />}
-                bg="bg-emerald-50"
-                label="คะแนนเฉลี่ยรวม"
-                value={data.overview.overallAvgScore ? `${data.overview.overallAvgScore}%` : '—'}
-                highlight={getReadiness(data.overview.overallAvgScore) === 'ready'}
-              />
+            {/* ─── Data quality note ─── */}
+            <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs leading-relaxed text-slate-600">
+              <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+              <p>
+                KPI ใช้ช่วง 30 วัน และตารางรายพาร์ทใช้ 60 วัน (ระบุไว้ในแต่ละหัวข้อ) ·
+                ส่วนคะแนน/CEFR/Full Test ด้านล่างนับจากประวัติทั้งหมด ·
+                สถิติรายข้อ (ความแม่นยำ/ข้อยาก) นับเฉพาะคำตอบที่ยังเทียบกับเฉลยปัจจุบันได้
+                — ดูช่วงข้อมูลจริงในหัวข้อ “วิเคราะห์ข้อสอบ”
+              </p>
             </div>
 
-            {/* ─── Row: Attempts by Type + Score Distribution ─── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* ─── KPI เทียบ 30 วัน + ข้อสรุปสำคัญ ─── */}
+            <ReportKpis analytics={data.analytics} />
+            <ReportInsightCards analytics={data.analytics} />
 
-              {/* Attempts by type */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h2 className="text-lg font-bold text-slate-800 mb-5">การทดสอบแต่ละประเภท</h2>
-                {data.attemptsByType.length === 0 ? (
-                  <p className="text-slate-500 text-sm">ยังไม่มีข้อมูล</p>
-                ) : (
-                  <div className="space-y-4">
-                    {data.attemptsByType.map((t) => (
-                      <div key={t.testTypeId}>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-sm font-medium text-slate-700">{t.testTypeName}</span>
-                          <div className="flex items-center gap-3 text-sm">
-                            <span className="text-slate-500">{t.attempts} ครั้ง</span>
-                            <span className={`font-semibold ${
-                              getReadiness(t.avgScore) === 'ready' ? 'text-emerald-600' :
-                              t.avgScore >= 50 ? 'text-amber-600' : 'text-red-500'
-                            }`}>
-                              {t.avgScore ?? '—'}%
-                            </span>
-                          </div>
-                        </div>
-                        <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all ${TYPE_COLORS[t.testTypeId] ?? 'bg-slate-400'}`}
-                            style={{ width: `${Math.round((t.attempts / maxAttempts) * 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+            {/* ─── Row: Part performance + Funnel ─── */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <PartPerformanceTable analytics={data.analytics} />
               </div>
-
-              {/* Score Distribution */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h2 className="text-lg font-bold text-slate-800 mb-5">การกระจายคะแนน</h2>
-                {data.scoreDistribution.length === 0 ? (
-                  <p className="text-slate-500 text-sm">ยังไม่มีข้อมูล</p>
-                ) : (
-                  <div className="space-y-4">
-                    {BUCKET_ORDER.map((bucket) => {
-                      const found = data.scoreDistribution.find((b) => b.bucket === bucket);
-                      const cnt   = found?.count ?? 0;
-                      const pct   = totalDist > 0 ? Math.round((cnt / totalDist) * 100) : 0;
-                      return (
-                        <div key={bucket}>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-sm font-medium text-slate-700">{bucket}</span>
-                            <span className="text-sm text-slate-500">{cnt} ({pct}%)</span>
-                          </div>
-                          <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all ${BUCKET_COLORS[bucket]}`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <LearnerFunnel analytics={data.analytics} />
             </div>
 
-            {/* ─── Row: Activity + CEFR Distribution ─── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-              {/* Activity 30 days */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h2 className="text-lg font-bold text-slate-800 mb-5">กิจกรรม 30 วันล่าสุด</h2>
-                {data.attemptsOverTime.length === 0 ? (
-                  <p className="text-slate-500 text-sm">ไม่มีกิจกรรมใน 30 วันที่ผ่านมา</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <div className="flex items-end gap-1.5 h-32 min-w-max">
-                      {data.attemptsOverTime.map((d) => {
-                        const h = Math.max(4, Math.round((d.attempts / maxDaily) * 112));
-                        const score = d.avgScore;
-                        const barColor = getReadiness(score) === 'ready' ? 'bg-emerald-400' : score >= 50 ? 'bg-amber-400' : 'bg-red-400';
-                        return (
-                          <div key={d.date} className="group relative flex flex-col items-center gap-1">
-                            <div
-                              className={`w-5 rounded-t-sm ${barColor} transition-all hover:opacity-80`}
-                              style={{ height: `${h}px` }}
-                              title={`${d.date}: ${d.attempts} ครั้ง, เฉลี่ย ${d.avgScore ?? '—'}%`}
-                            />
-                            <span className="text-[9px] text-slate-500 transform -rotate-45 origin-top-right w-8 whitespace-nowrap mt-1">
-                              {d.date.slice(5)}
-                            </span>
-                            <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs rounded-lg px-2 py-1 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                              {d.attempts} ครั้ง
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <p className="text-xs text-slate-500 mt-2 text-right">สีแสดงคะแนนเฉลี่ย: 🟢≥70% 🟡50-69% 🔴&lt;50%</p>
-                  </div>
-                )}
+            {/* ─── Row: Weekly activity + Retention ─── */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <WeeklyActivityChart analytics={data.analytics} />
               </div>
+              <RetentionCard analytics={data.analytics} />
+            </div>
+
+            {/* ─── Row: Score Distribution + CEFR Distribution ─── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
               {/* CEFR Level Distribution */}
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h2 className="text-lg font-bold text-slate-800 mb-5">ระดับ CEFR ของผู้ใช้</h2>
+                <h2 className="text-lg font-bold text-slate-800 mb-1">ระดับ CEFR ของผู้ใช้</h2>
+                <p className="mb-5 text-xs text-slate-400">จากผลสอบที่สำเร็จทั้งหมด · ประมาณจากคะแนนเฉลี่ยของผู้ใช้</p>
                 {data.cefrDistribution.every((c) => c.count === 0) ? (
                   <p className="text-slate-500 text-sm">ยังไม่มีข้อมูลระดับ</p>
                 ) : (
@@ -380,48 +289,60 @@ export default function AdminReportsPage() {
                   </div>
                 )}
               </div>
+
+              {/* Score Distribution */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <h2 className="text-lg font-bold text-slate-800 mb-1">การกระจายคะแนน</h2>
+                <p className="mb-5 text-xs text-slate-400">จากผลสอบที่สำเร็จทั้งหมด</p>
+                {data.scoreDistribution.length === 0 ? (
+                  <p className="text-slate-500 text-sm">ยังไม่มีข้อมูล</p>
+                ) : (
+                  <div className="space-y-4">
+                    {BUCKET_ORDER.map((bucket) => {
+                      const found = data.scoreDistribution.find((b) => b.bucket === bucket);
+                      const cnt   = found?.count ?? 0;
+                      const pct   = totalDist > 0 ? Math.round((cnt / totalDist) * 100) : 0;
+                      return (
+                        <div key={bucket}>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-sm font-medium text-slate-700">{bucket}</span>
+                            <span className="text-sm text-slate-500">{cnt} ({pct}%)</span>
+                          </div>
+                          <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${BUCKET_COLORS[bucket]}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* ─── Row: User Retention + Question Reports + Attempt Count ─── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* ─── Question Analytics ─── */}
+            <QuestionAnalytics
+              correctRateByType={data.questionAnalytics.correctRateByType}
+              hardestQuestions={data.questionAnalytics.hardestQuestions}
+              answerWindow={data.questionAnalytics.answerWindow}
+            />
 
-              {/* User Retention */}
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-blue-500" />
-                  ผู้ใช้และการกลับมา
-                </h2>
-                <div className="grid grid-cols-2 gap-4">
-                  <RetentionCard
-                    icon={<UserPlus className="w-5 h-5 text-emerald-500" />}
-                    label="ผู้ใช้ใหม่ (เดือนนี้)"
-                    value={data.userRetention.newUsersThisMonth}
-                    sub={`${data.userRetention.totalRegisteredUsers} คน ทั้งหมด`}
-                  />
-                  <RetentionCard
-                    icon={<UserCheck className="w-5 h-5 text-purple-500" />}
-                    label="ผู้ใช้ร่วม (30 วัน)"
-                    value={data.userRetention.activeUsersLast30d}
-                    sub={`${data.userRetention.totalRegisteredUsers > 0
-                      ? Math.round((data.userRetention.activeUsersLast30d / data.userRetention.totalRegisteredUsers) * 100)
-                      : 0}% ของผู้ลงทะเบียน`}
-                  />
-                  <div className="col-span-2 bg-slate-50 rounded-xl p-4">
-                    <p className="text-xs text-slate-500 mb-1">เฉลี่ยการทดสอบต่อผู้ใช้ที่ใช้งาน</p>
-                    <p className="text-2xl font-bold text-slate-800">
-                      {data.userRetention.avgSessionsPerActiveUser}
-                    </p>
-                    <p className="text-xs text-slate-400 mt-0.5">ครั้ง/คน (30 วัน)</p>
-                  </div>
-                </div>
-              </div>
+            {/* ─── Row: Question Reports + Attempt Count ─── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
               {/* Question Reports */}
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-500" />
-                  รายงานปัญหาข้อสอบ
-                </h2>
+                <div className="mb-5 flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <AlertCircle className="w-5 h-5 text-red-500" />
+                    รายงานปัญหาข้อสอบ
+                  </h2>
+                  <Link href="/admin/question-reports" className="text-xs text-slate-500 hover:text-slate-700">
+                    ดูทั้งหมด →
+                  </Link>
+                </div>
                 <div className="flex gap-3 mb-5">
                   <ReportBadge
                     icon={<Clock className="w-3.5 h-3.5" />}
@@ -463,6 +384,7 @@ export default function AdminReportsPage() {
                   <p className="text-slate-400 text-sm">ยังไม่มีรายงาน</p>
                 )}
               </div>
+
               {/* Attempt Count Distribution */}
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
@@ -498,21 +420,17 @@ export default function AdminReportsPage() {
                     })}
                   </div>
                 )}
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+                  “0 ครั้ง” = ยังไม่เคยทำสำเร็จ · ในจำนวนนี้ {data.analytics.neverStarted.toLocaleString('th-TH')} คนยังไม่เคยเริ่มทำข้อสอบ
+                </p>
               </div>
             </div>
-
-            {/* ─── Question Analytics ─── */}
-            <QuestionAnalytics
-              correctRateByType={data.questionAnalytics.correctRateByType}
-              hardestQuestions={data.questionAnalytics.hardestQuestions}
-              answerWindow={data.questionAnalytics.answerWindow}
-            />
 
             {/* ─── Top Performers ─── */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
               <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-500" />
-                ผู้ใช้ที่มีคะแนนสูงสุด (ทดสอบ ≥ 3 ครั้ง)
+                ผู้ใช้ที่มีคะแนนสูงสุด (ทำสำเร็จ ≥ 3 ครั้ง)
               </h2>
               {data.topPerformers.length === 0 ? (
                 <p className="text-slate-500 text-sm">ยังไม่มีข้อมูล</p>
@@ -606,13 +524,13 @@ export default function AdminReportsPage() {
                   </div>
                   <div className="bg-blue-50 rounded-xl p-4 text-center">
                     <p className="text-xs text-blue-600 mb-1 flex items-center justify-center gap-1">
-                      <PlayCircle className="w-3 h-3" />กำลังทำ
+                      <PlayCircle className="w-3 h-3" />กำลังทำ (24 ชม.)
                     </p>
                     <p className="text-2xl font-bold text-blue-700">{data.fullTestAnalytics.inProgressCount}</p>
                   </div>
                   <div className="bg-red-50 rounded-xl p-4 text-center">
                     <p className="text-xs text-red-600 mb-1 flex items-center justify-center gap-1">
-                      <XCircle className="w-3 h-3" />ยกเลิก/หมดเวลา
+                      <XCircle className="w-3 h-3" />ยกเลิก/ค้าง
                     </p>
                     <p className="text-2xl font-bold text-red-700">{data.fullTestAnalytics.cancelledCount}</p>
                   </div>
@@ -621,6 +539,11 @@ export default function AdminReportsPage() {
                     <p className="text-2xl font-bold text-amber-700">{data.fullTestAnalytics.completionRate}%</p>
                   </div>
                 </div>
+                {data.fullTestAnalytics.staleInProgressCount > 0 && (
+                  <p className="-mt-3 mb-5 text-[11px] text-slate-400">
+                    “ค้าง” = เริ่มทำแล้วไม่มีความเคลื่อนไหวเกิน 24 ชม. ({data.fullTestAnalytics.staleInProgressCount} รายการ)
+                  </p>
+                )}
 
                 {/* Score + Time */}
                 <div className="grid grid-cols-2 gap-4 mb-6">
@@ -648,7 +571,8 @@ export default function AdminReportsPage() {
                 {/* Per-part breakdown */}
                 {data.fullTestAnalytics.perPart.length > 0 && (
                   <div className="mb-6">
-                    <h3 className="text-sm font-semibold text-slate-700 mb-3">ผลตามส่วน (Per-Part Breakdown)</h3>
+                    <h3 className="text-sm font-semibold text-slate-700 mb-1">ผลตามส่วน (Per-Part Breakdown)</h3>
+                    <p className="mb-3 text-[11px] text-slate-400">Cloze นับเป็นชุด (ตอบถูกทุกช่อง) จึงเทียบกับพาร์ทอื่นโดยตรงไม่ได้</p>
                     <div className="space-y-3">
                       {data.fullTestAnalytics.perPart.map((part) => {
                         const PART_COLORS: Record<string, string> = {
@@ -784,46 +708,6 @@ export default function AdminReportsPage() {
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-function StatCard({
-  icon, bg, label, value, highlight,
-}: {
-  icon: React.ReactNode;
-  bg: string;
-  label: string;
-  value: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-      <div className="flex items-center gap-3 mb-3">
-        <div className={`${bg} p-3 rounded-xl`}>{icon}</div>
-      </div>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className={`text-3xl font-bold mt-1 ${highlight ? 'text-emerald-600' : 'text-slate-900'}`}>{value}</p>
-    </div>
-  );
-}
-
-function RetentionCard({
-  icon, label, value, sub,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  sub: string;
-}) {
-  return (
-    <div className="bg-slate-50 rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-2">
-        {icon}
-        <p className="text-xs text-slate-500">{label}</p>
-      </div>
-      <p className="text-2xl font-bold text-slate-800">{value.toLocaleString()}</p>
-      <p className="text-xs text-slate-400 mt-0.5">{sub}</p>
-    </div>
-  );
-}
 
 function ReportBadge({
   icon, label, count, color,

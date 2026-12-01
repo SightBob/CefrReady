@@ -54,14 +54,24 @@ describe('GET /api/admin/reports', () => {
     expect(body.success).toBe(true);
     expect(Object.keys(body.data)).toEqual([
       'overview', 'attemptsByType', 'attemptsOverTime', 'scoreDistribution', 'topPerformers',
-      'questionAnalytics', 'userRetention', 'questionReports', 'cefrDistribution', 'attemptCountDistribution', 'fullTestAnalytics',
+      'questionAnalytics', 'userRetention', 'questionReports', 'cefrDistribution', 'attemptCountDistribution',
+      'fullTestAnalytics', 'analytics',
     ]);
     expect(body.data.overview).toEqual({ totalUsers: 0, totalAttempts: 0, overallAvgScore: 0 });
     expect(body.data.userRetention.totalRegisteredUsers).toBe(0);
     expect(body.data.cefrDistribution).toHaveLength(6);
     expect(body.data.attemptCountDistribution).toHaveLength(7);
     expect(body.data.fullTestAnalytics).toMatchObject({ totalAttempts: 0, avgScore: 0, recentAttempts: [] });
-    expect(mocks.queries.filter(name => name === 'users')).toHaveLength(2); // total + new this month
+    expect(body.data.analytics).toMatchObject({
+      windowDays: 60,
+      neverStarted: 0,
+      perPart: [],
+      weekly: [],
+      funnel: { registered: 0, started: 0, attempts3: 0, attempts5: 0, parts3: 0 },
+      retention: { cohort: 0, returned1d: 0, returned7d: 0, returned30d: 0 },
+      activity: { activeUsers30d: 0, completed30d: 0, cancelled30d: 0, newUsers30d: 0 },
+    });
+    expect(mocks.queries.filter(name => name === 'users')).toHaveLength(3); // total + new this month + 30d comparison
     expect(mocks.peak).toBeGreaterThanOrEqual(5);
   });
 
