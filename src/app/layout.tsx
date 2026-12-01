@@ -89,6 +89,7 @@ export const metadata: Metadata = {
 };
 
 import ToasterWrapper from '@/components/ToasterWrapper';
+import FreeAiAnnouncement from '@/components/FreeAiAnnouncement';
 import { PostHogProvider, PHCapture } from '@/lib/posthog';
 import { headers } from 'next/headers';
 import { auth } from '@/lib/auth';
@@ -166,6 +167,7 @@ export default async function RootLayout({
             GA, Vercel Analytics and Speed Insights were removed to cut
             duplicate/non-functional tracking JS. PostHog collects web vitals. */}
         <ToasterWrapper />
+        <FreeAiAnnouncement />
       </body>
     </html>
   );
