@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { aiTutorFeedback, aiTutorMessages } from '@/db/schema';
 
 import type { ChatMessage } from './provider';
-import { AI_TUTOR_SYSTEM_PROMPT, buildQuestionContextBlock, wrapLearnerMessage, type AiTutorQuestionContext } from './prompt';
+import { buildSystemPrompt, buildQuestionContextBlock, wrapLearnerMessage, type AiTutorQuestionContext } from './prompt';
 
 export type ThreadMessage = {
   id: number;
@@ -74,9 +74,11 @@ export function buildProviderMessages(params: {
   context: AiTutorQuestionContext;
   thread: ThreadMessage[];
   learnerMessage: string;
+  /** คำสั่งเพิ่มเติมจากหน้า admin — ต่อท้าย system prompt */
+  extraInstructions?: string | null;
 }): ChatMessage[] {
   const messages: ChatMessage[] = [
-    { role: 'system', content: AI_TUTOR_SYSTEM_PROMPT },
+    { role: 'system', content: buildSystemPrompt(params.extraInstructions) },
     { role: 'user', content: buildQuestionContextBlock(params.context) },
   ];
 

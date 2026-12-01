@@ -26,6 +26,7 @@ const CONFIG_VALUES = {
   systemDailyLimit: 10000,
   rolloutPercent: 0,
   promptCache: false,
+  extraInstructions: null,
 };
 
 const CONFIG = {
@@ -409,5 +410,26 @@ describe('หน้า /admin/ai-tutor — แท็บตั้งค่า', (
 
     expect(button('บันทึกการตั้งค่า').disabled).toBe(true);
     expect(container.textContent).toContain('โควตาต่อข้อ');
+  });
+
+  it('คำสั่งเพิ่มเติม: บันทึกแบบ trim แล้ว และช่องว่าง = null (ไม่ใช่สตริงว่าง)', async () => {
+    await renderTab();
+
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="คำสั่งเพิ่มเติมให้ AI Tutor"]');
+    expect(textarea).toBeTruthy();
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
+      setter?.call(textarea, '  ตอบสั้นลงไม่เกิน 80 คำ  ');
+      textarea!.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      button('บันทึกการตั้งค่า').click();
+    });
+
+    const put = fetchCalls.find((call) => call.init?.method === 'PUT');
+    expect(put).toBeTruthy();
+    const body = JSON.parse(String(put!.init!.body)) as { extraInstructions?: string | null };
+    expect(body.extraInstructions).toBe('ตอบสั้นลงไม่เกิน 80 คำ');
   });
 });

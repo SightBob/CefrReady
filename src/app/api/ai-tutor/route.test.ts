@@ -316,6 +316,12 @@ describe('POST /api/ai-tutor — จำกัดต่อนาที (10/นา
 
 describe('POST /api/ai-tutor — history มาจาก DB เท่านั้น', () => {
   it('ดึงเธรดจาก DB และสร้าง provider messages เอง (ไม่รับ history จาก client)', async () => {
+    mocks.getAiTutorConfig.mockResolvedValue({
+      questionQuota: 10,
+      userDailyLimit: 100,
+      systemDailyLimit: 10_000,
+      extraInstructions: 'ตอบสั้นลง',
+    });
     mocks.getThreadMessages.mockResolvedValue([
       { id: 1, role: 'user', content: 'คำถามก่อนหน้า', status: 'ok', createdAt: new Date() },
       { id: 2, role: 'assistant', content: 'คำตอบก่อนหน้า', status: 'ok', createdAt: new Date() },
@@ -329,11 +335,14 @@ describe('POST /api/ai-tutor — history มาจาก DB เท่านั�
       thread: unknown[];
       context: { correctAnswerText: string; explanation: string | null };
       learnerMessage: string;
+      extraInstructions?: string | null;
     };
     expect(built.thread).toHaveLength(2);
     expect(built.context.correctAnswerText).toBe('do');
     expect(built.context.explanation).toBe('หลัง do ต้องตามด้วยกริยาช่อง 1');
     expect(built.learnerMessage).toBe('ทำไม');
+    // คำสั่งเพิ่มเติมจากหน้า admin ต้องถูกส่งเข้า system prompt ทุกครั้ง
+    expect(built.extraInstructions).toBe('ตอบสั้นลง');
   });
 
   it('client ส่ง history มาเอง → 400 (zod strict)', async () => {

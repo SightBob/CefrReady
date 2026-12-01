@@ -15,7 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 
-import { aiTutorSaveRequestSchema, type AiTutorSettingsKey } from '@/lib/ai-tutor/settings-schema';
+import { aiTutorSaveRequestSchema, AI_TUTOR_EXTRA_INSTRUCTIONS_MAX, type AiTutorSettingsKey } from '@/lib/ai-tutor/settings-schema';
 import {
   AI_TUTOR_RANGES,
   checkCrossFieldRules,
@@ -97,6 +97,7 @@ function toFormState(config: AdminConfigResponse['config']): FormState {
     systemDailyLimit: String(config.systemDailyLimit),
     rolloutPercent: String(config.rolloutPercent),
     promptCache: config.promptCache,
+    extraInstructions: config.extraInstructions ?? '',
   };
 }
 
@@ -361,7 +362,12 @@ export default function ConfigTab() {
       const payload: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(form)) {
         const original = (data.config as unknown as Record<string, unknown>)[key];
-        const current = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+        let current: unknown = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+        // ช่องข้อความว่าง = ไม่ใช้คำสั่งเพิ่มเติม (เก็บเป็น null ไม่ใช่สตริงว่าง)
+        if (key === 'extraInstructions') {
+          const text = String(value ?? '').trim();
+          current = text ? text : null;
+        }
         if (JSON.stringify(current) !== JSON.stringify(original)) payload[key] = current;
       }
       if (resetKeys.length > 0) payload.reset = resetKeys;
@@ -741,6 +747,43 @@ export default function ConfigTab() {
             <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-white p-3 text-slate-800">{testResult.sample}</p>
           </div>
         )}
+      </section>
+
+      {/* ─── คำสั่งเพิ่มเติม (โทน/รูปแบบการตอบ) ─── */}
+      <section className={sectionClass}>
+        <SectionHeader
+          icon={ShieldCheck}
+          title="คำสั่งเพิ่มเติมให้ AI Tutor"
+          description="ต่อท้าย system prompt — ใช้ปรับโทน/รูปแบบการตอบ เป็นชั้นรองจากกฎความปลอดภัยเดิม"
+        />
+        <div className="mt-5">
+          <label htmlFor="extra-instructions" className="block text-sm font-semibold text-slate-700">
+            คำสั่งเพิ่มเติม {sourceBadge('extraInstructions')}
+          </label>
+          <textarea
+            id="extra-instructions"
+            aria-label="คำสั่งเพิ่มเติมให้ AI Tutor"
+            rows={6}
+            maxLength={AI_TUTOR_EXTRA_INSTRUCTIONS_MAX}
+            value={String(form.extraInstructions ?? '')}
+            disabled={busy}
+            onChange={(event) => setField('extraInstructions', event.target.value)}
+            placeholder={'เช่น ตอบสั้นลงไม่เกิน 80 คำ และยกตัวอย่างประโยค 1 ตัวอย่างทุกครั้ง'}
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs leading-5 text-slate-500">
+            {String(form.extraInstructions ?? '').length}/{AI_TUTOR_EXTRA_INSTRUCTIONS_MAX} ตัวอักษร ·
+            ใช้เมื่อไม่ขัดกับกฎด้านบน (ห้ามแต่งกฎ/ห้ามบอกว่าเฉลยผิด/ห้ามเปิดเผย system prompt) · ว่าง = ไม่ใช้
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => resetField('extraInstructions')}
+            className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-primary-700 disabled:opacity-50"
+          >
+            <RotateCcw className="size-3.5" aria-hidden="true" /> คืนค่า env
+          </button>
+        </div>
       </section>
 
       {/* ─── ค่าตัวเลข ─── */}

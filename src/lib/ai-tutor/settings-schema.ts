@@ -13,6 +13,9 @@ import { AI_TUTOR_RANGES } from './ranges';
 export const AI_TUTOR_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 export type AiTutorEffort = (typeof AI_TUTOR_EFFORTS)[number];
 
+/** ความยาวสูงสุดของ "คำสั่งเพิ่มเติม" ที่ผู้ดูแลตั้งได้ (ตัวอักษร) */
+export const AI_TUTOR_EXTRA_INSTRUCTIONS_MAX = 2000;
+
 const range = (key: keyof typeof AI_TUTOR_RANGES) =>
   z.number().int().min(AI_TUTOR_RANGES[key].min).max(AI_TUTOR_RANGES[key].max);
 
@@ -32,6 +35,8 @@ export const aiTutorSettingsSchema = z.object({
   systemDailyLimit: range('systemDailyLimit').optional(),
   rolloutPercent: range('rolloutPercent').optional(),
   promptCache: z.boolean().optional(),
+  /** คำสั่งเพิ่มเติมต่อท้าย system prompt (โทน/รูปแบบการตอบ) — null/ว่าง = ไม่ใช้ */
+  extraInstructions: z.string().trim().max(AI_TUTOR_EXTRA_INSTRUCTIONS_MAX).nullable().optional(),
 }).strict();
 
 export type AiTutorSettings = z.infer<typeof aiTutorSettingsSchema>;

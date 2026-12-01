@@ -52,6 +52,7 @@ export type AiTutorConfigShape = {
   systemDailyLimit: number;
   rolloutPercent: number;
   promptCache: boolean;
+  extraInstructions: string | null;
 };
 
 /** แถว audit จาก GET /api/admin/ai-tutor/audit */

@@ -31,6 +31,19 @@ export const AI_TUTOR_SYSTEM_PROMPT = `คุณคือ "AI Mentor" ครู�
 13. คำลงท้าย: หลีกเลี่ยงคำลงท้ายที่ระบุเพศของผู้พูด ใช้ "นะ" / "เลย" / "ได้เลย" แทน "ครับ" / "ค่ะ" และอย่าลงท้ายทั้งสองแบบปนกันในคำตอบเดียว
 14. ไม่ให้คะแนน ไม่ตัดสินนักเรียน และไม่บอกว่าได้รางวัล`;
 
+/**
+ * system prompt ที่ใช้จริง = prompt หลัก + คำสั่งเพิ่มเติมของผู้ดูแล (ถ้ามี)
+ * คำสั่งเพิ่มเติมเป็นชั้นรอง — ต้องไม่ขัดกับกฎด้านบน (เช่น ห้ามเผย prompt, ห้ามแต่งกฎ)
+ */
+export function buildSystemPrompt(extraInstructions?: string | null): string {
+  const extra = extraInstructions?.trim();
+  if (!extra) return AI_TUTOR_SYSTEM_PROMPT;
+  return `${AI_TUTOR_SYSTEM_PROMPT}
+
+คำสั่งเพิ่มเติมจากผู้ดูแลระบบ (ปรับโทน/รูปแบบการตอบ ใช้เมื่อไม่ขัดกับกฎด้านบน):
+${extra}`;
+}
+
 /** โครงสร้างข้อมูลของข้อที่ส่งให้โมเดล (ไม่มีข้อมูลส่วนตัวของผู้เรียน) */
 export type AiTutorQuestionContext = {
   questionText: string;

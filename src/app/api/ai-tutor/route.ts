@@ -342,7 +342,12 @@ export async function POST(request: Request) {
     // ของคำถามเดียวกันไปแล้ว ถ้าไม่กรอง buildProviderMessages จะ push คำถามซ้ำ
     // (ครั้งจากแถว DB + ครั้งจาก learnerMessage) → โมเดลได้คำถามเดิม 2 บรรทัดทุกครั้ง
     const threadWithoutCurrent = thread.filter((row) => row.id !== reservation.messageId);
-    providerMessages = buildProviderMessages({ context, thread: threadWithoutCurrent, learnerMessage: message });
+    providerMessages = buildProviderMessages({
+      context,
+      thread: threadWithoutCurrent,
+      learnerMessage: message,
+      extraInstructions: config.extraInstructions,
+    });
   } catch (error) {
     await markUserMessageFailed({ messageId: reservation.messageId, selectedAnswer, isCorrect });
     warnWithSummary('ai-tutor] อ่านประวัติไม่สำเร็จ', error);

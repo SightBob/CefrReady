@@ -68,6 +68,8 @@ export type AiTutorConfig = {
   systemDailyLimit: number;
   rolloutPercent: number;
   promptCache: boolean;
+  /** คำสั่งเพิ่มเติมต่อท้าย system prompt (ผู้ดูแลตั้งในหน้า admin) — null = ไม่ใช้ */
+  extraInstructions: string | null;
 };
 
 export type AiTutorConfigWithSources = {
@@ -140,6 +142,7 @@ export function getAiTutorEnvDefaults(): AiTutorConfig {
     systemDailyLimit: clampToRange('systemDailyLimit', envInt('AI_TUTOR_SYSTEM_DAILY_LIMIT', 10_000)),
     rolloutPercent: clampToRange('rolloutPercent', envInt('AI_TUTOR_ROLLOUT_PERCENT', 0)),
     promptCache: process.env.AI_TUTOR_PROMPT_CACHE?.trim() === '1',
+    extraInstructions: null,
   };
 }
 
@@ -252,6 +255,9 @@ export function normalizeConfig(raw: AiTutorConfig, envDefaults: AiTutorConfig):
     clampToRange('questionQuota', raw.questionQuota ?? 5),
     userDailyLimit,
   );
+  const extraInstructions = typeof raw.extraInstructions === 'string' && raw.extraInstructions.trim()
+    ? raw.extraInstructions.trim()
+    : null;
   return {
     ...raw,
     envMasterEnabled: envDefaults.envMasterEnabled,
@@ -264,6 +270,7 @@ export function normalizeConfig(raw: AiTutorConfig, envDefaults: AiTutorConfig):
     userDailyLimit,
     systemDailyLimit: clampToRange('systemDailyLimit', raw.systemDailyLimit ?? 10_000),
     rolloutPercent: clampToRange('rolloutPercent', raw.rolloutPercent ?? 0),
+    extraInstructions,
   };
 }
 

@@ -166,6 +166,7 @@ describe('normalizeConfig — บีบค่าให้อยู่ในข�
     systemDailyLimit: 10000,
     rolloutPercent: 0,
     promptCache: false,
+    extraInstructions: null,
   };
 
   it('timeout เกินเพดาน → บีบกลับ', () => {
