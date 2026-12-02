@@ -19,7 +19,7 @@ declare global {
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const STORAGE_KEY = 'cefr-ready:announcement:free-ai:v3';
+const STORAGE_KEY = 'cefr-ready:announcement:free-ai:v2';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -61,9 +61,7 @@ describe('FreeAiAnnouncement', () => {
     await mount();
     expect(dialog()).toBeTruthy();
     expect(container.textContent).toContain('แจก AI Tutor ใช้ฟรี');
-    expect(container.textContent).toContain('Facebook');
-    const cta = container.querySelector<HTMLAnchorElement>('a[href*="facebook.com"]');
-    expect(cta?.href).toContain('facebook.com/profile.php?id=61590152890102');
+    expect(container.textContent).toContain('@cefr_ready');
 
     pathname.current = '/tests';
     await remount();
