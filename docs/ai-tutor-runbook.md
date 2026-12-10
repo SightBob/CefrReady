@@ -4,7 +4,8 @@
 พร้อมวิธีปิดฉุกเฉินและวิธีย้อนกลับ
 
 > ⚠️ ทุกค่าในเอกสารนี้เป็น **ค่าตัวอย่าง** — ห้ามใส่ secret จริง ห้ามใส่ชื่อ host จริง
-> ค่า secret ต้องตั้งที่ Vercel Environment Variables เท่านั้น (ห้าม commit ลง git)
+> ค่า secret ต้องตั้งบน Cloudflare Workers เท่านั้น (`npx wrangler secret put <ชื่อ>` หรือ Dashboard → Workers → `cefr-ready-staging` → Settings → Variables and Secrets) ห้าม commit ลง git
+> โฮสต์ปัจจุบันคือ Cloudflare Workers (OpenNext) — ย้ายจาก Vercel แล้ว ดู `docs/CLOUDFLARE-MIGRATION.md`
 
 ---
 
@@ -14,7 +15,7 @@
 2. รัน migration 0045–0049 **ด้วยสคริปต์** (`scripts/apply-migration.ts`) — ห้ามพิมพ์ SQL เอง
 3. สร้างคีย์ OpenRouter แยกสำหรับ AI Tutor + ตั้งเพดานเครดิต
 4. merge/deploy โดย **ยังไม่ตั้ง** `AI_TUTOR_ENABLED`
-5. ตั้ง env ทั้งหมดบน Production (รวม `AI_TUTOR_PROOF_SECRET` ค่าใหม่) แล้ว redeploy
+5. ตั้ง env ทั้งหมดบน Production (รวม `AI_TUTOR_PROOF_SECRET` ค่าใหม่) แล้ว deploy (`npm run cf:build` → `npm run cf:deploy`)
 6. ตั้ง `AI_TUTOR_ENABLED=true` → grant สิทธิ์เจ้าของระบบ → ทดสอบ → tester กลุ่มเล็ก → ขยาย
 
 ---
@@ -26,8 +27,8 @@
 | 1 | สร้าง Neon branch ใหม่จาก production (ทดสอบ migration) | Neon Console → Branches | เก็บไว้เป็นจุด rollback |
 | 2 | สร้างคีย์ OpenRouter **แยกสำหรับ AI Tutor** + ตั้ง **เพดานเครดิต/งบ** | openrouter.ai → Keys | แยกจากคีย์ของ Tap & Select เพื่อกันกันงบและติดตามแยก |
 | 3 | รัน migration 0045–0049 บน production | สคริปต์ (ดูข้อ 2) | ห้ามพิมพ์ SQL เองใน SQL Editor |
-| 4 | ตั้ง env บน Vercel Production | Vercel → Production → Environment Variables | ต้อง redeploy หลังแก้ env |
-| 5 | ตั้ง `AI_TUTOR_ENABLED=true` + redeploy | Vercel | หลัง grant สิทธิ์คนแรกเท่านั้น |
+| 4 | ตั้ง env บน Cloudflare Worker | `npx wrangler secret put <ชื่อ>` หรือ Dashboard → Variables and Secrets | secret ใหม่ใช้ได้กับ version ที่ deploy หลังจากนั้น — ตรวจผลหลังตั้ง |
+| 5 | ตั้ง `AI_TUTOR_ENABLED=true` + deploy | Cloudflare Worker | หลัง grant สิทธิ์คนแรกเท่านั้น |
 | 6 | Grant สิทธิ์ผู้ใช้กลุ่มแรก | `npx tsx scripts/ai-tutor-access.ts grant <email>` | ผู้ใช้ที่มีสิทธิ์เท่านั้นที่เห็นกรอบ AI |
 | 7 | ทดสอบจริง 1 บัญชี + เช็ค `/admin/ai-tutor` | เว็บ | ต้องไม่มีคำเตือนแดงว่า "AI Tutor ใช้งานไม่ได้" |
 
@@ -91,9 +92,9 @@ SELECT count(*) FROM drizzle.__drizzle_migrations;
 
 ---
 
-## 3. Env บน Vercel (Production)
+## 3. Env บน Cloudflare Worker (Production)
 
-ตั้งที่ **Vercel → Production → Environment Variables** (ไม่ใช่ `NEXT_PUBLIC_*` เด็ดขาด —
+ตั้งที่ **`npx wrangler secret put`** หรือ Dashboard → Variables and Secrets (ไม่ใส่ใน `wrangler.jsonc` ยกเว้นค่าที่ไม่ลับ; ไม่ใช่ `NEXT_PUBLIC_*` เด็ดขาด —
 ค่าเหล่านี้ถูกฝังใน bundle ฝั่งผู้ใช้และอ่านได้ทุกคน)
 
 | ตัวแปร | ค่าตัวอย่าง | ต้องตั้ง | หมายเหตุ |
@@ -114,7 +115,7 @@ SELECT count(*) FROM drizzle.__drizzle_migrations;
 | `AI_TUTOR_ROLLOUT_PERCENT` | `0` → `10` → `50` → `100` | ทางเลือก | เปอร์เซ็นต์ผู้เรียนที่ได้ใช้ (สุ่มแบบคงที่) |
 | `AI_TUTOR_EXPORT_SALT` | `<salt สำหรับ hash user_id>` | ทางเลือก | ต้องมีถ้าจะ export ข้อมูลวิเคราะห์ |
 
-> หลังแก้ env ต้อง **Redeploy** — ค่า env ถูกอ่านตอนรัน ไม่ใช่ตอน build
+> หลังแก้ env ต้อง **Deploy** — ค่า env ถูกอ่านตอนรัน ไม่ใช่ตอน build
 > (ยกเว้นค่าที่ Next.js อ่านตอน build อย่าง `maxDuration` ซึ่งเป็นค่าคงที่ในโค้ด)
 
 ### Preview (optional)
@@ -133,7 +134,7 @@ SELECT count(*) FROM drizzle.__drizzle_migrations;
 ### ขั้นที่ 2 — เตรียมคีย์ OpenRouter เฉพาะ AI Tutor
 - สร้างคีย์ใหม่ใน openrouter.ai (ไม่ใช้คีย์เดียวกับ Tap & Select)
 - **ตั้งเพดานเครดิต/งบ** ให้กับคีย์นี้ (เพดานเครดิตคือ kill switch ที่ดีที่สุด)
-- ใส่คีย์ลง Vercel Production ตอนขั้นที่ 4
+- ใส่คีย์ลง Cloudflare Worker ตอนขั้นที่ 4
 
 ### ขั้นที่ 3 — รัน migration 0045–0049 บน production
 - ดูข้อ 2 (ผ่านสคริปต์เท่านั้น + `--allow-blocked-host --confirm-host`)
@@ -144,12 +145,12 @@ SELECT count(*) FROM drizzle.__drizzle_migrations;
 - **ยังไม่ตั้ง** `AI_TUTOR_ENABLED` (หรือตั้งเป็น `false`) → ฟีเจอร์ปิดอยู่ ไม่มีใครเห็นกรอบ AI
 - ตรวจว่าเว็บปกติ (หน้าสอบ/ตรวจคำตอบ) ยังทำงานปกติ
 
-### ขั้นที่ 5 — ตั้ง env ทั้งหมดบน Production แล้ว redeploy
+### ขั้นที่ 5 — ตั้ง env ทั้งหมดบน Production แล้ว deploy
 - ตั้งตามตารางข้อ 3 (รวม `AI_TUTOR_PROOF_SECRET` **ค่าใหม่** — ห้ามใช้ซ้ำกับ local)
-- ยังตั้ง `AI_TUTOR_ENABLED=false` ไว้ก่อน → redeploy
+- ยังตั้ง `AI_TUTOR_ENABLED=false` ไว้ก่อน → deploy
 
 ### ขั้นที่ 6 — เปิดใช้งานจริง
-- เปลี่ยน `AI_TUTOR_ENABLED=true` → redeploy
+- เปลี่ยน `AI_TUTOR_ENABLED=true` → deploy
 - grant สิทธิ์บัญชีเจ้าของระบบก่อน: `npx tsx scripts/ai-tutor-access.ts grant <email>`
 - เปิด `/admin/ai-tutor` → ต้องไม่มีคำเตือนแดง "AI Tutor ใช้งานไม่ได้ในตอนนี้"
   (ถ้ามี = secret หรือคีย์ยังไม่ครบ)
@@ -166,8 +167,8 @@ SELECT count(*) FROM drizzle.__drizzle_migrations;
 | ชั้น | วิธี | ผล | ใช้เวลา |
 |---|---|---|---|
 | 1 | หน้า `/admin/ai-tutor` → สวิตช์ "เปิดใช้งาน AI Tutor" = ปิด | ปิดทุกคน (แคช 30 วินาที) | ~30 วิ |
-| 2 | Vercel → `AI_TUTOR_ENABLED=false` → Redeploy | ปิดทั้งระบบ | ~2–3 นาที |
-| 3 | `AI_TUTOR_SYSTEM_DAILY_LIMIT=1` (ไม่ใช่ 0) → Redeploy | เหลือโควตารวมระบบ 1 ครั้ง/วัน | ~2–3 นาที |
+| 2 | ตั้ง `AI_TUTOR_ENABLED=false` บน Worker → deploy | ปิดทั้งระบบ | ~2–3 นาที |
+| 3 | `AI_TUTOR_SYSTEM_DAILY_LIMIT=1` (ไม่ใช่ 0) → deploy | เหลือโควตารวมระบบ 1 ครั้ง/วัน | ~2–3 นาที |
 
 > ❌ **`AI_TUTOR_SYSTEM_DAILY_LIMIT=0` ไม่ได้ปิดระบบ** — โค้ดแปลงค่าที่ ≤ 0 กลับเป็นค่าเริ่มต้น 10,000
 > และขอบเขตต่ำสุดที่หน้า admin ยอมรับคือ 1
@@ -182,8 +183,8 @@ SELECT count(*) FROM drizzle.__drizzle_migrations;
 
 | สิ่งที่ย้อนกลับ | วิธี | หมายเหตุ |
 |---|---|---|
-| โค้ด | deploy เวอร์ชันก่อนหน้าใน Vercel | ตาราง `ai_tutor_*` ที่ยังอยู่ไม่กระทบโค้ดเก่า |
-| ฟีเจอร์ | `AI_TUTOR_ENABLED=false` → redeploy | ปิดใช้งานทันที |
+| โค้ด | `npx wrangler rollback` หรือ deploy commit ก่อนหน้าด้วย `npm run cf:build` + `npm run cf:deploy` | ตาราง `ai_tutor_*` ที่ยังอยู่ไม่กระทบโค้ดเก่า |
+| ฟีเจอร์ | `AI_TUTOR_ENABLED=false` → deploy | ปิดใช้งานทันที |
 | สวิตช์ชั่วคราว | หน้า `/admin/ai-tutor` → เปิดกลับ | กลับมาได้เร็วที่สุด |
 | ข้อมูล | `DROP TABLE ai_tutor_feedback, ai_tutor_messages, ai_tutor_settings, ai_tutor_admin_audit;` แล้วค่อย `ALTER TABLE users DROP COLUMN ai_tutor_access;` | ทุก migration เป็น "เพิ่มอย่างเดียว" → ย้อนกลับได้ด้วย DROP (แต่ข้อมูลคำถามหายถาวร) |
 
@@ -259,14 +260,14 @@ npm run test:db
 - `drizzle/meta/_journal.json` อยู่ใน `.gitignore` → ไม่ต้องแก้ด้วยมือ (สคริปต์จัดการเอง)
 - ใช้ `DO $$ … $$` หา constraint จาก `pg_constraint` ได้ ถ้าชื่อ constraint ในฐานไม่ตรงกับไฟล์
 
-### 7.4 Cron ล้างข้อมูลเก่า (Vercel Cron → `GET /api/cron/ai-tutor-retention`)
+### 7.4 Cron ล้างข้อมูลเก่า (Cloudflare Cron Trigger → `GET /api/cron/ai-tutor-retention`)
 
-`vercel.json` ตั้ง cron รายวัน `0 3 * * *` (03:00 UTC = 10:00 เวลาไทย) เรียก
+`wrangler.jsonc` (`triggers.crons`) ตั้ง cron รายวัน `0 3 * * *` (03:00 UTC = 10:00 เวลาไทย) และ `scheduled` handler ใน `worker.mjs` เรียก
 `/api/cron/ai-tutor-retention` — **ค่าเริ่มต้นคือ dry-run** (นับแถวที่เก่ากว่า cutoff แล้วรายงาน ไม่ลบอะไร)
 
 | env | ผล |
 |---|---|
-| `CRON_SECRET` | **จำเป็น** · Vercel แนบ `Authorization: Bearer <secret>` ให้เอง · ไม่ตั้ง = endpoint ตอบ 503 และไม่รัน |
+| `CRON_SECRET` | **จำเป็น** · `worker.mjs` แนบ `Authorization: Bearer <secret>` ให้เอง · ไม่ตั้ง = endpoint ตอบ 503 และไม่รัน |
 | `AI_TUTOR_RETENTION_DAYS` | จำนวนวัน (ค่าเริ่มต้น 180 · ขั้นต่ำ 30) · ค่าผิด = 500 และไม่รัน |
 | `AI_TUTOR_RETENTION_APPLY` | `true`/`1` = ลบจริง (ไม่ตั้ง = dry-run) |
 | `AI_TUTOR_RETENTION_BLANK` | `true`/`1` (ต้องมี APPLY ด้วย) = เว้นว่าง `content` แทนการลบแถว |
@@ -274,8 +275,7 @@ npm run test:db
 - คำตอบเป็น JSON: `days`, `cutoff`, `mode` (`dry-run` / `delete` / `blank`), `messages`, `feedback` และ `no-store`
 - token ผิด = 401 · DB ล่ม/ตารางยังไม่มี = 503 โดยไม่เผยรายละเอียดภายใน
 - เรียกมือ (ทดสอบว่า secret ถูก): `curl -H "Authorization: Bearer $CRON_SECRET" https://<โดเมน>/api/cron/ai-tutor-retention`
-- **ถ้า deploy ด้วย Railway** (`railway.json`) cron ของ Vercel จะไม่ทำงาน → ต้องตั้ง cron ของโฮสต์นั้นเรียก path นี้พร้อม header เอง
-  (หรือรัน `npx tsx scripts/ai-tutor-retention.ts` ตามปกติ)
+- ถ้า cron ไม่วิ่ง ตรวจ `wrangler tail` / Workers Logs หา `[cron] ai-tutor-retention` · รันมือแทนได้ด้วย `npx tsx scripts/ai-tutor-retention.ts`
 - จะเปลี่ยนเป็นลบจริง: ตั้ง `AI_TUTOR_RETENTION_APPLY=true` หลังดูผล dry-run หลายวันแล้วว่าจำนวนแถวที่ตรงกับที่คาด
 
 ---

@@ -64,7 +64,7 @@ npm run db:generate  # Generate Drizzle migration from schema changes
 npm run db:migrate   # Apply migrations to database
 npm run db:push      # Push schema directly (dev only)
 npm run db:studio    # Drizzle Studio — visual DB browser
-npm run db:seed      # Seed admin user
+npm run db:seed      # Seed test types (ไม่ได้ seed admin — admin ใช้ ADMIN_EMAIL / users.isAdmin)
 ```
 
 ## Project Structure
@@ -207,7 +207,12 @@ UPSTASH_REDIS_REST_TOKEN # Rate limiting
 - Always call `requireAdmin()` at the top of admin API handlers
 
 ## Current Focus
-Working on: [ใส่ feature ที่กำลังทำ]
+อัปเดต 1 ธ.ค. 2026 (ตรวจ DB จริง):
+1. ปัญหา completed attempt ที่ไม่มี `user_answers` **เป็นอดีตและแก้แล้ว** (ถอด FK `ON DELETE CASCADE` ออกแล้ว — ดู `src/db/schema.ts` บรรทัด 284–290) ตัวเลขจริง **9,059/13,611 = 66.56%** ของ completed attempt; orphan 98.1% เกิด มิ.ย.–ส.ค. 2026 และ 45 วันล่าสุดเป็น 0 — **ห้ามอ้าง 68.5%** (ตัวหารเดิมนับ attempt ทุกสถานะ)
+2. ข้อจำกัดที่ยังเหลือ: analytics รายข้อใช้ได้เฉพาะ listening (และ full-test); ข้อมูลเก่าของ focus-form/form-meaning ใช้ไม่ได้ (orphan 83.6% / 78.2%, focus-meaning 59.7%) — ใช้ข้อมูลรายข้อที่มีอยู่ให้เกิดประโยชน์กับ listening ก่อน
+3. ตรวจความถูกต้องของข้อสอบเดิม ได้แก่ เฉลย การคิดคะแนน และการประเมินระดับ CEFR (ห้ามเพิ่มข้อสอบใหม่ — ข้อสอบทั้งหมดต้องมาจากแนวข้อสอบจริงที่เจ้าของกำหนดเท่านั้น)
+4. ~~เก็บกวาดไฟล์ชั่วคราว/อัปเดต docs~~ — **ทำแล้ว 10 ธ.ค. 2026**: ลบ `__nf*`, `tmp/`, one-off scripts ~40 ไฟล์, `COOKIEYES_FIX.md`, `SEO-CHANGES.md`; ย้าย `Alltest/` + `backup/` ออกไป `C:\Code\CefrReady\_archive\`; หยุด track `csv_data/` (ไฟล์ยังอยู่ในเครื่อง); เขียน `PROJECT.md`/`ADMIN_SETUP.md`/`ai-tutor-runbook.md` ใหม่ให้ตรงกับระบบปัจจุบัน และใส่ banner สถานะใน docs ที่เป็น snapshot — ถ้าเพิ่ม doc ใหม่ ให้ใส่วันที่ตรวจและสถานะไว้บนสุดเสมอ
+5. ค้างอยู่: dependency `swiper` + CSS `.reviews-swiper` ไม่มีโค้ดใช้ · ย้าย `pg` ไป devDependencies · branch เก่าที่ยังไม่ได้เคลียร์ (`feat/payment-checkout`, `deploy/readiness`, `feat/admin-review-and-demo-cleanup`, `fix/intro-hint-remove`)
 
 ## Known Issues / Gotchas
 - NextAuth v5 + DrizzleAdapter requires `as AnyTable` cast — already handled in `src/lib/auth.ts`
@@ -215,7 +220,8 @@ Working on: [ใส่ feature ที่กำลังทำ]
 - CSP headers must be updated in `src/lib/csp.ts` when adding external scripts
 
 ## Testing
-Vitest, wired into CI (`.github/workflows/ci.yml`) — currently **826 tests across 100 files**.
+Vitest, wired into CI (`.github/workflows/ci.yml`) — baseline วัดจริง 10 ธ.ค. 2026 (หลังเก็บกวาด; `npm run typecheck` exit 0):
+**1,630 passed, 38 skipped, 0 failed จาก 201 ไฟล์ (7 ไฟล์ skip เพราะไม่มี `DATABASE_URL`)**.
 
 ```bash
 npx vitest run        # run once

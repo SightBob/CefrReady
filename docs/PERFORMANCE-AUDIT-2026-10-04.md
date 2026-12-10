@@ -1,7 +1,18 @@
 # Performance Audit — CEFR Ready
 
 วันที่: 4 ต.ค. 2026 · วัดจาก **production build จริง** (`next build` + `next start`) ไม่ใช่ dev server
-**ยังไม่มีการแก้โค้ดใด ๆ** — รายงานนี้เป็น Phase 1–3 (Audit + Prioritize) เท่านั้น
+**สถานะ (ตรวจ 10 ธ.ค. 2026): เอกสารนี้เป็น snapshot ของ 4 ต.ค. — ตัวเลข/ชื่อโฮสต์ในเนื้อหาเป็นของเวลานั้น ไม่ใช่สถานะปัจจุบัน**
+
+| ประเด็นในรายงาน | สถานะปัจจุบัน |
+|---|---|
+| ฟอนต์ TTF หนัก | แก้แล้ว — ฟอนต์ทั้งหมดใน `public/fonts/` เป็น woff2 |
+| `revalidate` ที่ไม่มีผล | แก้แล้ว (18 ต.ค.) — เหลือเฉพาะ `sitemap.ts`; หน้าเป็น dynamic ทั้งหมดตามที่ `AGENTS.md` ระบุ |
+| Analytics 2 ตัว + Sentry | แก้แล้ว — ถอด Sentry / GA / Vercel Analytics ออก เหลือ PostHog ตัวเดียว (lazy) |
+| `ChartComponents` / `HomeTestTypes` เป็น dead code | ลบแล้ว (ไม่มีในโค้ดแล้ว) |
+| `swiper` ไม่มีคนใช้ | **ยังค้าง** — ไม่มี import ใน `src/` แต่ยังอยู่ใน `package.json` และมี CSS `.reviews-swiper` ใน `globals.css` |
+| โฮสต์/image optimization ของ Vercel | **ล้าสมัย** — ตอนนี้ Cloudflare Workers (ไม่มี `IMAGES` binding; ย่อรูปที่ต้นทางแทน) ดู `docs/CLOUDFLARE-MIGRATION.md` |
+
+ส่วน "ฝั่งบวก" ที่อ้าง Vercel (image optimization 11MB → 6.1KB AVIF) ใช้อ้างอิงไม่ได้แล้ว
 
 ---
 

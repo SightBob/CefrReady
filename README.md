@@ -53,12 +53,25 @@ npm run dev     # Next.js dev server on http://localhost:3000
 - `npm run test:watch` - Vitest in watch mode
 - `npm test` - Vitest unit tests (same as `test:unit`); production build is `npm run build`
 
+## Deploy (Cloudflare Workers)
+
+- `npm run cf:build` - OpenNext build for Workers
+- `npm run cf:preview` - Preview locally with wrangler
+- `npm run cf:deploy` - Deploy (manual); config in `wrangler.jsonc`, entry + cron handler in `worker.mjs`
+- Secrets via `npx wrangler secret put <NAME>` — see `docs/CLOUDFLARE-MIGRATION.md`
+
 ## Database Management
 
 - `npm run db:generate` - Generate migrations from schema changes
 - `npm run db:migrate` - Run migrations
 - `npm run db:push` - Push schema changes directly
 - `npm run db:studio` - Open Drizzle Studio
+- `npm run db:seed` - Seed test types (`scripts/seed-test-types.ts`)
+
+## More docs
+
+- `PROJECT.md` - feature overview · `CLAUDE.md` / `AGENTS.md` - working rules and current status
+- `docs/` - runbooks and audits (each file states its own status date)
 
 ## Admin
 

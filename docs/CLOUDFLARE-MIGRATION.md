@@ -1,6 +1,6 @@
 # Cloudflare migration — สถานะ / สิ่งที่เจอ / แผนที่เหลือ
 
-อัปเดต: 22 พ.ย. 2026 · branch `feat/cloudflare-workers`
+อัปเดต: 10 ธ.ค. 2026 — งาน Cloudflare **merge เข้า `main` แล้ว** (branch `feat/cloudflare-workers` ไม่มีแล้ว; `worker.mjs`, `wrangler.jsonc`, `open-next.config.ts`, CI dry-run อยู่บน `main`) · ตารางสถานะ production ด้านล่างยกมาจากการตรวจ 22 พ.ย. ยังไม่ได้ตรวจสดซ้ำ
 
 ## สถานะ production
 
@@ -37,16 +37,15 @@
 - **ไม่มี incremental cache** (`defineCloudflareConfig({})`) → `unstable_cache`, ISR, `revalidateTag`, sitemap `revalidate` ไม่แคชจริง
 - **ไม่มี error monitoring** — Sentry ถอดออกทั้งระบบตอนย้าย (ใช้ไม่ได้บน Workers); เหลือ Workers Logs
 - **HTML แคชไม่ได้** — ทุก response มี `Set-Cookie` CSRF จาก NextAuth
-- **`main` ยังไม่มีงาน Cloudflare** (ขาดทุก commit ของ branch นี้)
 
 ## หนี้ที่ยังค้าง (เรียงตามความสำคัญ)
 
-1. merge `feat/cloudflare-workers` → `main` (เช็คก่อนว่ามี Workers Builds ผูก main หรือไม่)
+1. ~~merge `feat/cloudflare-workers` → `main`~~ — **เสร็จแล้ว** (ยังควรเช็คว่ามี Workers Builds ผูก `main` หรือไม่ ปัจจุบัน deploy เป็น manual ด้วย `npm run cf:build` + `npm run cf:deploy`)
 2. เปิด incremental cache (R2 bucket + `NEXT_INC_CACHE_R2_BUCKET` + `withRegionalCache`)
 3. error monitoring ตัวใหม่ (เลือกเจ้าก่อน)
 4. ตัดสินใจเปิด retention apply (`AI_TUTOR_RETENTION_APPLY=true`)
 5. ทดสอบอัปโหลด R2 (`@aws-sdk/client-s3` บน Workers) 1 ครั้งจากหน้า admin
-6. เก็บกวาดรอบสอง: comment "Vercel Cron" ใน `route.ts`/`wrangler.jsonc`, `docs/ai-tutor-runbook.md`, `pg` → devDependencies, `.vercel/`
+6. เก็บกวาด: comment "Vercel Cron" ใน `route.ts`/`wrangler.jsonc` ✅ · `docs/ai-tutor-runbook.md` ✅ (เขียนใหม่เป็น Cloudflare 10 ธ.ค.) · `.vercel/` ✅ (ลบแล้ว) · **ยังค้าง:** ย้าย `pg` ไป `devDependencies` (ใช้ใน test 5 ไฟล์เท่านั้น ไม่มีใน runtime)
 
 ## จงใจไม่ทำ
 
@@ -57,4 +56,4 @@
 ## ข้อควรระวัง
 
 - **ห้ามแตะ maintenance mode** (`maintenance:mode` ใน Upstash, `POST /api/admin/maintenance`, `src/proxy.ts`, `src/lib/maintenance.ts`) เว้นแต่ผู้ใช้สั่งชัดเจน
-- งานทั้งหมดอยู่บน branch `feat/cloudflare-workers` — `feat/payment-checkout` เป็นงานคนละเรื่อง (ยังไม่ทำต่อ) ห้าม merge ปนกัน
+- `feat/payment-checkout` เป็นงานคนละเรื่อง (ราคา/checkout, wip ยังไม่ merge) ห้าม merge ปนกับงาน deploy

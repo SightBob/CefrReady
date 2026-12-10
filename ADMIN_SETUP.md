@@ -23,205 +23,40 @@ Flow ตรวจคำตอบ (ใช้กับทุกข้อ ทั้
 - ถ้าทดสอบไม่สำเร็จ ตรวจ key, เครดิต, model ID และการรองรับ JSON Schema; ห้ามนำข้อความลับจาก provider ไปแสดง browser
 
 
-## ✨ สิ่งที่สร้างเสร็จแล้ว
 
-### 1. Database Schema
-เพิ่มตารางใหม่ใน `src/db/schema.ts`:
-- **testTypes** - ประเภทข้อสอบ (Focus on Form, Focus on Meaning, etc.)
-- **questions** - ข้อสอบทั้งหมด
-- **userAnswers** - คำตอบของผู้ใช้
-- **testSessions** - ประวัติการทำข้อสอบ
+---
 
-### 2. API Routes
-สร้าง API endpoints สำหรับจัดการข้อมูล:
-- `GET/POST /api/admin/questions` - ดึงและสร้างข้อสอบ
-- `GET/PUT/DELETE /api/admin/questions/[id]` - จัดการข้อสอบแต่ละข้อ
-- `GET/POST /api/admin/test-types` - จัดการประเภทข้อสอบ
-- `GET /api/admin/stats` - สถิติสำหรับ dashboard
+## Admin Panel (สถานะ 10 ธ.ค. 2026)
 
-### 3. Admin UI Pages
-สร้างหน้าจัดการครบถ้วน:
-- `/admin` - Dashboard หลักพร้อมสถิติ
-- `/admin/questions` - รายการข้อสอบทั้งหมด (ค้นหา, กรอง, ลบ)
-- `/admin/questions/new` - ฟอร์มเพิ่มข้อสอบใหม่
-- `/admin/questions/[id]` - ฟอร์มแก้ไขข้อสอบ
+เข้าที่ `/admin` (ต้องเป็น admin) — ตรวจสิทธิ์สองชั้น:
+- `src/proxy.ts` กัน `/admin/*` ด้วย flag `isAdmin` ใน JWT
+- ทุก handler ใต้ `/api/admin/*` เรียก `requireAdmin()` (`src/lib/admin-auth.ts`) ซึ่งตรวจ session, Origin ของ mutation และ `users.isAdmin`
+- อีเมลที่ตั้งใน `ADMIN_EMAIL` (หรือ `DEFAULT_ADMIN_EMAIL` ใน `src/lib/admin-identity.ts`) ผ่านเสมอ เป็นทางกู้คืนสิทธิ์
+- ตั้งสิทธิ์ admin ให้ผู้ใช้อื่นผ่านฟิลด์ `users.isAdmin` ใน DB
 
-### 4. Features
-**Dashboard:**
-- แสดงสถิติข้อสอบทั้งหมด
-- จำนวนข้อสอบที่ใช้งาน
-- จำนวนประเภทข้อสอบ
-- จำนวนผู้ใช้งาน
+### หน้าที่มีจริง (`src/app/admin/`)
 
-**Question Management:**
-- ✅ ค้นหาข้อสอบ
-- ✅ กรองตามประเภทข้อสอบ
-- ✅ กรองตามระดับความยาก
-- ✅ เปิด/ปิดการใช้งานข้อสอบ
-- ✅ แก้ไขข้อสอบ
-- ✅ ลบข้อสอบ
+| หน้า | ใช้ทำอะไร |
+|---|---|
+| `/admin` | dashboard + สถิติ (`/api/admin/stats`) |
+| `questions` | ค้นหา/กรอง/เพิ่ม/แก้/ลบข้อสอบ |
+| `test-sets`, `test-types`, `test-explains` | จัดชุดข้อสอบ ประเภท และบทอธิบายระดับชุด |
+| `question-pool` | ดู pool ข้อสอบตามประเภท/ระดับ (`/api/admin/question-pool`) |
+| `question-reports`, `test-feedback`, `contacts` | เรื่องที่ผู้เรียนแจ้ง: ปัญหาข้อสอบ, feedback หลังสอบ, ข้อความติดต่อ |
+| `reports` | รายงาน analytics (ใช้ได้เฉพาะข้อมูลที่เชื่อถือได้ — ดู `docs/analytics-data-quality.md`) |
+| `ai-settings`, `tap-reasons` | Tap & Select (ตั้งค่า AI ตรวจเหตุผล + ดูเหตุผลที่ส่งมา) |
+| `ai-tutor`, `ai-usage` | AI Tutor (ตั้งค่า สิทธิ์ผู้ใช้ audit) และการใช้ token — ดู `docs/ai-tutor-runbook.md` |
+| `users`, `verb-banks` | จัดการผู้ใช้ และคลัง verb สำหรับ panel ช่วยเขียน |
 
-**Question Form:**
-- ✅ เลือกประเภทข้อสอบ
-- ✅ กรอกโจทย์
-- ✅ เพิ่ม/ลบตัวเลือก (ขั้นต่ำ 2 ตัวเลือก)
-- ✅ เลือกคำตอบที่ถูกต้อง
-- ✅ ระบุระดับความยาก (Easy, Medium, Hard)
-- ✅ ระบุระดับ CEFR (A1-C2)
-- ✅ เขียนคำอธิบายเฉลย
-- ✅ กำหนดลำดับการแสดง
+API เสริม: `upload-audio` (R2 สำหรับ listening), `export`, `maintenance`, `test-sections-maintenance` — สองอันหลังคือ maintenance mode
+**ห้ามเรียกเองเว้นแต่เจ้าของสั่ง** (ดู `AGENTS.md`)
 
-## 🚀 วิธีการใช้งาน
+### การนำข้อสอบเข้าระบบ
 
-### ขั้นตอนที่ 1: Run Database Migrations
-```bash
-npm run db:push
-```
+- ข้อสอบทั้งหมดต้องมาจากแนวข้อสอบจริงที่เจ้าของกำหนดเท่านั้น (ห้ามเพิ่มข้อใหม่เอง)
+- แก้/เพิ่มผ่านหน้า `questions` หรือ `PUT /api/admin/questions/[id]`; การแก้เฉลย/โจทย์จะตั้ง `stats_cutoff_at` อัตโนมัติเพื่อไม่ให้สถิติเก่าปนกับข้อที่เปลี่ยนความหมาย
+- ตั้งค่า DB: `npm run db:push` (dev) หรือ `npm run db:generate` + `npm run db:migrate`; seed ประเภทข้อสอบ `npm run db:seed`
 
-### ขั้นตอนที่ 2: Seed ข้อมูลเริ่มต้น
-```bash
-# หมายเหตุ: scripts/seed-admin.ts ไม่มีใน repo แล้ว จึงยังไม่มีคำสั่ง seed ที่ใช้ได้
-```
+### Schema อ้างอิง
 
-สคริปต์นี้จะสร้าง:
-- 4 ประเภทข้อสอบ (Focus on Form, Focus on Meaning, Form & Meaning, Listening)
-- 10 ข้อสอบตัวอย่าง (5 ข้อสำหรับ Focus on Form, 5 ข้อสำหรับ Focus on Meaning)
-
-### ขั้นตอนที่ 3: เข้าใช้งาน Admin Panel
-เปิดเบราว์เซอร์และไปที่:
-```
-http://localhost:3000/admin
-```
-
-## 📋 การใช้งาน Admin Panel
-
-### Dashboard (`/admin`)
-- ดูสถิติภาพรวมของระบบ
-- คลิกที่การ์ดเพื่อไปยังหน้าจัดการแต่ละส่วน
-
-### จัดการข้อสอบ (`/admin/questions`)
-1. **ดูรายการข้อสอบ**: แสดงข้อสอบทั้งหมดในรูปแบบตาราง
-2. **ค้นหา**: พิมพ์คำค้นหาในช่องค้นหา
-3. **กรอง**: เลือกประเภทข้อสอบหรือระดับความยาก
-4. **เปิด/ปิดใช้งาน**: คลิกที่ปุ่มสถานะเพื่อเปิด/ปิดข้อสอบ
-5. **แก้ไข**: คลิกไอคอนดินสอ
-6. **ลบ**: คลิกไอคอนถังขยะ (จะมีการยืนยัน)
-
-### เพิ่มข้อสอบใหม่ (`/admin/questions/new`)
-1. เลือกประเภทข้อสอบ
-2. กรอกโจทย์ข้อสอบ
-3. กรอกตัวเลือก (สามารถเพิ่มได้มากกว่า 4 ตัวเลือก)
-4. เลือกวงกลมหน้าคำตอบที่ถูกต้อง
-5. เลือกระดับความยากและ CEFR
-6. เขียนคำอธิบายเฉลย
-7. คลิก "บันทึกข้อสอบ"
-
-### แก้ไขข้อสอบ (`/admin/questions/[id]`)
-- เหมือนกับการเพิ่มข้อสอบ แต่ข้อมูลจะถูกโหลดมาให้แล้ว
-- สามารถเปลี่ยนสถานะเป็นใช้งาน/ปิดใช้งานได้
-
-## 🎨 UI Design Features
-
-### สีและธีม
-- ใช้สีตามประเภทข้อสอบ:
-  - **Focus on Form**: น้ำเงิน-ฟ้า (blue-cyan)
-  - **Focus on Meaning**: เขียว-เขียวอมฟ้า (emerald-teal)
-  - **Form & Meaning**: ม่วง-ชมพู (purple-pink)
-  - **Listening**: ส้ม-เหลือง (orange-amber)
-
-### Responsive Design
-- ใช้งานได้ดีทั้งบนมือถือและคอมพิวเตอร์
-- เมนูแบบ hamburger สำหรับมือถือ
-- ตารางแบบ responsive
-
-### User Experience
-- Loading states ขณะดึงข้อมูล
-- Confirmation dialogs ก่อนลบ
-- Success/Error messages
-- Form validation
-- Smooth animations
-
-## 🔧 การปรับแต่งเพิ่มเติม
-
-### เพิ่มการ Authentication
-Admin Panel ตรวจสิทธิ์แล้ว:
-- ทุก admin API route เรียก `requireAdmin()` (`src/lib/admin-auth.ts`) ซึ่งตรวจ NextAuth session, Origin ของ mutation และฟิลด์ `users.isAdmin` ใน DB ทุกครั้ง
-- อีเมลที่ตั้งใน `ADMIN_EMAIL` (หรือค่า default) ผ่านเสมอ เป็นทางกู้คืนสิทธิ์
-- ตั้งสิทธิ์ admin ให้ผู้ใช้ผ่านฟิลด์ `users.isAdmin` ใน DB
-
-### เพิ่มฟีเจอร์อื่นๆ
-- **Bulk Import**: นำเข้าข้อสอบจาก CSV/Excel
-- **Question Bank**: จัดกลุ่มข้อสอบ
-- **Preview**: ดูตัวอย่างข้อสอบก่อนบันทึก
-- **Duplicate**: คัดลอกข้อสอบ
-- **Version History**: ประวัติการแก้ไข
-- **Analytics**: สถิติการทำข้อสอบแต่ละข้อ
-
-### เพิ่มการจัดการประเภทข้อสอบ
-สร้างหน้า `/admin/test-types` สำหรับ:
-- เพิ่ม/แก้ไข/ลบประเภทข้อสอบ
-- กำหนดไอคอนและสี
-- จัดลำดับการแสดง
-
-## 📝 Database Schema Details
-
-### questions table
-```typescript
-{
-  id: number (auto)
-  testTypeId: number (foreign key)
-  sentence: string
-  options: string[] (JSON)
-  correctAnswer: number (index)
-  explanation: string
-  difficulty: 'easy' | 'medium' | 'hard'
-  cefrLevel: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
-  isActive: boolean
-  orderIndex: number
-  createdAt: timestamp
-  updatedAt: timestamp
-}
-```
-
-### testTypes table
-```typescript
-{
-  id: number (auto)
-  slug: string (unique)
-  title: string
-  description: string
-  duration: string
-  icon: string
-  colorScheme: string
-  isActive: boolean
-  createdAt: timestamp
-  updatedAt: timestamp
-}
-```
-
-## 🎯 Next Steps
-
-1. **Run migrations**: `npm run db:push`
-2. **Seed data**: ขั้นตอน seed ข้อมูลเริ่มต้น (scripts/seed-admin.ts ไม่มีแล้ว)
-3. **Start dev server**: `npm run dev`
-4. **Access admin**: http://localhost:3000/admin
-5. **Add authentication** (recommended)
-6. **Customize as needed**
-
-## 💡 Tips
-
-- ข้อสอบที่ปิดใช้งาน (`isActive: false`) จะไม่แสดงในหน้าทดสอบของผู้ใช้
-- ใช้ `orderIndex` เพื่อจัดลำดับข้อสอบ
-- CEFR levels: A1-A2 (Basic), B1-B2 (Independent), C1-C2 (Proficient)
-- สามารถมีตัวเลือกได้มากกว่า 4 ตัวเลือก
-
-## 🐛 Troubleshooting
-
-**ปัญหา**: Database connection error
-**แก้ไข**: ตรวจสอบ `.env` ว่ามี `DATABASE_URL` ถูกต้อง
-
-**ปัญหา**: Seed script ไม่ทำงาน
-**แก้ไข**: ตรวจสอบว่า run migrations แล้ว
-
-**ปัญหา**: ไม่สามารถเข้า /admin ได้
-**แก้ไข**: ตรวจสอบว่า Next.js dev server กำลังทำงาน
+ดู `src/db/schema.ts` (ไฟล์เดียว) — ตารางหลัก: `test_types`, `questions`, `test_sets`, `test_set_questions`, `test_attempts`, `user_answers`
