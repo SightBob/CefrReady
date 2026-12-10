@@ -214,7 +214,14 @@ UPSTASH_REDIS_REST_TOKEN # Rate limiting
 4. ~~เก็บกวาดไฟล์ชั่วคราว/อัปเดต docs~~ — **ทำแล้ว 10 ธ.ค. 2026**: ลบ `__nf*`, `tmp/`, one-off scripts ~40 ไฟล์, `COOKIEYES_FIX.md`, `SEO-CHANGES.md`; ย้าย `Alltest/` + `backup/` ออกไป `C:\Code\CefrReady\_archive\`; หยุด track `csv_data/` (ไฟล์ยังอยู่ในเครื่อง); เขียน `PROJECT.md`/`ADMIN_SETUP.md`/`ai-tutor-runbook.md` ใหม่ให้ตรงกับระบบปัจจุบัน และใส่ banner สถานะใน docs ที่เป็น snapshot — ถ้าเพิ่ม doc ใหม่ ให้ใส่วันที่ตรวจและสถานะไว้บนสุดเสมอ
 5. ลบ `swiper` + CSS `.reviews-swiper` และย้าย `pg` ไป devDependencies **แล้ว (10 ธ.ค. 2026)** · ค้างอยู่: branch เก่าที่ยังไม่ได้เคลียร์ (`feat/payment-checkout`, `deploy/readiness`, `feat/admin-review-and-demo-cleanup`, `fix/intro-hint-remove`)
 6. **Full Test จำกัดเฉพาะแอดมินชั่วคราว (10 ธ.ค. 2026)** — ยังไม่เปิดให้ผู้ใช้ทั่วไป เพราะคะแนน/ระดับ CEFR จาก Full Test ยังวัดไม่ได้จริง (ตอบสุ่มได้ A2, retest SD ~30/120) · gate อยู่ที่ `src/lib/full-test/access.ts` (API `/api/tests/full/*` ตอบ 403), `/tests`, `/tests/full`, หน้าสอบ · ตอนเปิดจริงให้ลบ gate แล้วคืนการเช็ก maintenance (`isSectionInMaintenance('full')`) ใน 3 จุดนั้น · UI ไม่แสดงคะแนน /120 หรือระดับ CEFR แล้ว (API ยังคืน `normalizedScore`/`cefrLevel` อยู่ ห้ามเอาไปโชว์)
-7. ทิศทางผลิตภัณฑ์ที่ตกลงแล้ว แต่ยังไม่ได้ทำ: เช็กความพร้อม A2 ด้วยชุดวัดมาตรฐานข้อคงที่ (ฟอร์ม A/B) แบ่ง 3 โซน (ยังไม่ถึง / ใกล้ถึง / ถึง A2 ขึ้นไป) แทนการประเมินระดับจาก Full Test · ต้องปรับเส้นตัดโซน (ตอนนี้ 70%/50% ใน `src/lib/readiness.ts` เป็นค่าชั่วคราว) ด้วยผลสอบ มทส. จริงจากผู้ใช้กลุ่มทดลอง · ผลสอบจริงของ มทส. อยู่ในระบบของ มทส. เว็บเราดูไม่ได้
+7. **ชุดวัดความพร้อม A2 (ทำแล้ว 10 ธ.ค. 2026, ยังเปิดเฉพาะแอดมิน)** — แทน Full Test ในหน้า `/tests` (Full Test ไม่มีปุ่มเข้าแล้ว แต่โค้ดยังอยู่)
+   - ข้อคงที่ 2 ฟอร์ม (A/B สลับกันตามจำนวนรอบที่ทำ) 37 ข้อ/43–44 คะแนน (cloze นับรายช่อง) · รายการข้อ + เส้นตัดอยู่ใน `src/lib/readiness-check/forms.ts` — **เปลี่ยนรายการข้อ = ต้องประเมินเส้นใหม่**
+   - เส้นตัด 66% / 59% มาจาก Angoff (ผู้ประเมิน 1 คน) ยังไม่เทียบผลจริง · ปัด % เป็นจำนวนเต็มก่อนตัดโซน · เส้น 70/50 ใน `src/lib/readiness.ts` ยังใช้กับชุดฝึกปกติ (คนละเรื่องกัน)
+   - หน้า: `/tests/readiness` (อธิบาย + การ์ดถามผลสอบจริง) → `/tests/readiness/exam` (ไม่มีเมนู/footer, ไม่มีคลังกริยา) · API `/api/tests/readiness/submit`, `/outcome` · ผลสอบจริงที่ผู้ใช้แจ้งอยู่ตาราง `readiness_outcomes` (migration 0057 ใช้มือรันแล้ว)
+   - ห้ามเปิดเฉลย: `/api/tests/attempts/[id]` ตอบ 404 สำหรับ `readiness-check` (ยกเว้นแอดมิน) และแถวประวัติใน `/progress` ลิงก์ไป `/tests/readiness` · ห้ามลบข้อชุดวัด (admin API ตอบ 409)
+   - แอดมิน: `/admin/readiness` (ผลรายคน, เทียบผลจริงรายโซน, % ถูกรายข้อ) · `/admin/activity` (คนทำข้อสอบรายวัน)
+   - **ตอนเปิดให้ทุกคน** ถอดเงื่อนไขแอดมิน 5 จุด: `src/app/tests/page.tsx` (`readinessEnabled={isAdmin}` → `true`), `src/app/tests/readiness/page.tsx`, `.../exam/page.tsx`, `src/app/api/tests/readiness/submit/route.ts`, `.../outcome/route.ts`
+   - ผลสอบจริงของ มทส. อยู่ในระบบของ มทส. เว็บเราดูไม่ได้ — ต้องให้ผู้ใช้แจ้งเอง แล้วปรับเส้นเมื่อมี ~20–30 คน
 
 ## Known Issues / Gotchas
 - NextAuth v5 + DrizzleAdapter requires `as AnyTable` cast — already handled in `src/lib/auth.ts`

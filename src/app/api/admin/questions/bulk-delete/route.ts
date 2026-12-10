@@ -4,6 +4,7 @@ import { inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { questions } from '@/db/schema';
 import { withAdmin } from '@/lib/admin-route';
+import { readinessFormOf } from '@/lib/readiness-check/forms';
 import { revalidateQuestionPool } from '@/lib/full-test/question-pool';
 
 export const dynamic = 'force-dynamic';
@@ -41,6 +42,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { success: false, error: `Too many ids: ${ids.length}. Max: ${MAX_IDS}` },
         { status: 400 },
+      );
+    }
+
+    // ข้อในชุดวัดความพร้อม A2 ห้ามลบ — หน้าชุดวัดจะพังและเส้นตัดโซนใช้ไม่ได้
+    const locked = ids.filter((id) => readinessFormOf(id) !== null);
+    if (locked.length > 0) {
+      return NextResponse.json(
+        { success: false, error: `ข้อ ${locked.join(", ")} อยู่ในชุดวัดความพร้อม A2 ลบไม่ได้` },
+        { status: 409 },
       );
     }
 

@@ -15,9 +15,11 @@ interface TestsPageClientProps {
   user: { name: string | null; email: string | null } | null;
   /** พาร์ทที่ admin ปิดปรับปรุงอยู่ (id → true) — การ์ดพาไปหน้าแจ้งแทนหน้าสอบ */
   maintenanceSections?: Record<string, boolean>;
+  /** ชั่วคราว: เฉพาะแอดมิน — ชุดวัด A2 แทน Full Test ในส่วนบนของหน้า (Full Test ไม่มีปุ่มเข้าแล้ว) */
+  readinessEnabled?: boolean;
 }
 
-export default function TestsPageClient({ sections, user, maintenanceSections = {} }: TestsPageClientProps) {
+export default function TestsPageClient({ sections, user, maintenanceSections = {}, readinessEnabled = false }: TestsPageClientProps) {
   const router = useRouter();
   const isAuthenticated = Boolean(user);
   const [showBanner, setShowBanner] = useState(true);
@@ -103,32 +105,56 @@ export default function TestsPageClient({ sections, user, maintenanceSections = 
             title top 222, subtitle top 266, squiggle top 341.
             Mobile keeps 200:9228 (339×158) untouched. */}
         <section className="relative px-0 pt-[14px] lg:px-[28px] lg:pt-[30px]">
-          {/* 580:1659 — 394×32 pill replaces the CTA while the full mock is closed */}
-          {fullMaintenance && (
-            <span className="inline-flex items-center whitespace-normal rounded-[18px] bg-[#E7EEF4] px-[27px] py-[9px] text-[13px] font-medium leading-[21px] text-[#334155] lg:h-[32px] lg:whitespace-nowrap lg:py-0">
-              สอบจำลองเต็มรูปแบบ ปิดปรับปรุงชั่วคราว แล้วพบกันใหม่เร็วๆนี้
-            </span>
-          )}
+          {readinessEnabled ? (
+            <>
+              <span className="inline-flex items-center rounded-[18px] bg-[#E9F7DF] px-[18px] py-[6px] text-[12px] font-semibold leading-[20px] text-[#2F6B0A] lg:text-[13px]">
+                ใหม่ · ชุดวัดมาตรฐาน 37 ข้อ
+              </span>
+              <h1 className="mt-[12px] text-[16px] font-bold leading-[26px] text-[#334155] lg:mt-[14px] lg:text-[24px] lg:leading-[40px]">
+                เช็กความพร้อม A2 “ ก่อนสอบจริง ”
+              </h1>
+              <p className="mt-[4px] max-w-[230px] text-[13px] font-medium leading-[21px] text-[#6f7c8e] sm:max-w-none lg:text-[17px] lg:font-semibold lg:leading-[28px] lg:text-[#56606F]">
+                ทำครบ 4 พาร์ท ไม่จับเวลา ดูว่าถึงเส้น A2 หรือยัง
+                <br className="hidden lg:block" />
+                และพาร์ทไหนควรฝึกก่อน
+              </p>
+              <Link
+                href="/tests/readiness"
+                className="mt-[18px] flex h-[38px] w-[182px] items-center justify-center rounded-[10px] border-b-[3px] border-r-[2px] border-[#FFDB40] bg-[#FFF0AE] text-[14px] font-semibold text-[#574E29] lg:mt-[30px] lg:h-[51px] lg:w-[298px] lg:rounded-[14px] lg:border-b-[5px] lg:border-r-[4px] lg:text-[16px] lg:font-bold"
+              >
+                เริ่มเช็กความพร้อม
+              </Link>
+            </>
+          ) : (
+            <>
+            {/* 580:1659 — 394×32 pill replaces the CTA while the full mock is closed */}
+            {fullMaintenance && (
+              <span className="inline-flex items-center whitespace-normal rounded-[18px] bg-[#E7EEF4] px-[27px] py-[9px] text-[13px] font-medium leading-[21px] text-[#334155] lg:h-[32px] lg:whitespace-nowrap lg:py-0">
+                สอบจำลองเต็มรูปแบบ ปิดปรับปรุงชั่วคราว แล้วพบกันใหม่เร็วๆนี้
+              </span>
+            )}
 
-          {/* 580:1657 — 24px bold #334155 / 580:1658 — 17px semibold #56606F */}
-          <h1 className={`text-[16px] font-bold leading-[26px] text-[#334155] lg:text-[24px] lg:leading-[40px] ${fullMaintenance ? 'mt-[18px] lg:mt-[21px]' : ''}`}>
-            จำลองการสอบจริง “ ครอบคลุมเนื้อหาทั้งหมด ”
-          </h1>
-          <p className="mt-[4px] text-[13px] font-medium leading-[21px] text-[#6f7c8e] lg:text-[17px] lg:font-semibold lg:leading-[28px] lg:text-[#56606F]">
-            ฝึกโจทย์ทุกพาร์ทแบบจับเวลา
-            <br className="lg:hidden" />
-            ใช้ซ้อมก่อนสอบจริงเท่านั้น
-          </p>
+            {/* 580:1657 — 24px bold #334155 / 580:1658 — 17px semibold #56606F */}
+            <h1 className={`text-[16px] font-bold leading-[26px] text-[#334155] lg:text-[24px] lg:leading-[40px] ${fullMaintenance ? 'mt-[18px] lg:mt-[21px]' : ''}`}>
+              จำลองการสอบจริง “ ครอบคลุมเนื้อหาทั้งหมด ”
+            </h1>
+            <p className="mt-[4px] text-[13px] font-medium leading-[21px] text-[#6f7c8e] lg:text-[17px] lg:font-semibold lg:leading-[28px] lg:text-[#56606F]">
+              ฝึกโจทย์ทุกพาร์ทแบบจับเวลา
+              <br className="lg:hidden" />
+              ใช้ซ้อมก่อนสอบจริงเท่านั้น
+            </p>
 
-          {!fullMaintenance && (
-            <Link
-              href="/tests/full"
-              onClick={handleHeroCta}
-              className="mt-[18px] flex h-[38px] w-[182px] items-center justify-center rounded-[10px] border-b-[3px] border-r-[2px] border-[#FFDB40] bg-[#FFF0AE] text-[14px] font-semibold text-[#574E29] lg:mt-[30px] lg:h-[51px] lg:w-[298px] lg:rounded-[14px] lg:border-b-[5px] lg:border-r-[4px] lg:text-[16px] lg:font-bold"
-            >
-              <span className="lg:hidden">เริ่มสอบเลย</span>
-              <span className="hidden lg:inline">ฝึกทำข้อสอบ</span>
-            </Link>
+            {!fullMaintenance && (
+              <Link
+                href="/tests/full"
+                onClick={handleHeroCta}
+                className="mt-[18px] flex h-[38px] w-[182px] items-center justify-center rounded-[10px] border-b-[3px] border-r-[2px] border-[#FFDB40] bg-[#FFF0AE] text-[14px] font-semibold text-[#574E29] lg:mt-[30px] lg:h-[51px] lg:w-[298px] lg:rounded-[14px] lg:border-b-[5px] lg:border-r-[4px] lg:text-[16px] lg:font-bold"
+              >
+                <span className="lg:hidden">เริ่มสอบเลย</span>
+                <span className="hidden lg:inline">ฝึกทำข้อสอบ</span>
+              </Link>
+            )}
+            </>
           )}
 
           {/* Otter with exam sign — mobile 200:9237 (90×93 at the content's

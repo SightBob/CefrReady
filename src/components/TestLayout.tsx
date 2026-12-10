@@ -78,6 +78,8 @@ interface TestLayoutProps {
   };
   /** แบนเนอร์เหนือข้อสอบ — ใช้เฉพาะโหมดพรีวิวของแอดมิน (ไม่ส่ง = หน้าสอบปกติ) */
   notice?: React.ReactNode;
+  /** ซ่อนคลังกริยา 3 ช่อง — ชุดวัดความพร้อม A2 ห้ามมีตัวช่วย ไม่งั้นคะแนนไวยากรณ์สูงเกินจริง */
+  hideVerbBank?: boolean;
 }
 
 /**
@@ -187,6 +189,7 @@ export default function TestLayout({
   primaryAction,
   notice,
   checkedCount,
+  hideVerbBank = false,
 }: TestLayoutProps) {
   const router = useRouter();
   const [showNavPanel, setShowNavPanel] = useState(true);
@@ -734,7 +737,7 @@ export default function TestLayout({
               </div>
 
               {/* Verb bank — คลังกริยา 3 ช่อง (Figma node 2654:1249) — กล่องแยกใต้กล่อง navigation */}
-              <VerbBankPanel />
+              {!hideVerbBank && <VerbBankPanel />}
             </div>
           )}
 
@@ -846,6 +849,8 @@ export default function TestLayout({
                   ))}
                 </div>
 
+                {!hideVerbBank && (
+                <>
                 {/* Figma 200:8512 — 1px divider 32px สูง (ดึงจาก Figma: nav-divider.svg) */}
                 <div
                   className="flex h-[32px] w-0 shrink-0 items-center justify-center"
@@ -878,6 +883,8 @@ export default function TestLayout({
                     className="h-[50px] w-[50px] shrink-0 rounded-[8px] object-cover"
                   />
                 </button>
+                </>
+                )}
               </div>
             </div>
           </div>

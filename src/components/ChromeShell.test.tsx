@@ -11,6 +11,7 @@ describe('ChromeShell server slots', () => {
     ['/', true, true], ['/tests', true, true], ['/tests/focus-form', false, true],
     ['/tests/focus-form/1', false, false], ['/tests/full/exam', false, false],
     ['/tests/full', true, true], ['/admin/ai-settings', false, false],
+    ['/tests/readiness', false, false], ['/tests/readiness/exam', false, false],
   ])('preserves header/footer on %s', (path, header, footer) => {
     mocks.path = path;
     const html = renderToStaticMarkup(

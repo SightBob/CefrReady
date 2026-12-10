@@ -337,6 +337,18 @@ export const testFeedback = pgTable('test_feedback', {
   userIdx: index('test_feedback_user_idx').on(table.userId),
 }));
 
+// ผลสอบ CEFR จริงของ มทส. ที่ผู้ใช้แจ้งเอง (ผ่าน/ไม่ผ่าน A2) — ใช้ปรับเส้นตัดโซนของชุดวัดความพร้อม
+// (src/lib/readiness-check/forms.ts) · 1 แถวต่อผู้ใช้ แจ้งซ้ำ = เขียนทับค่าล่าสุด · migration 0057
+export const readinessOutcomes = pgTable('readiness_outcomes', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  passed: boolean('passed').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().$onUpdate(() => new Date()).notNull(),
+}, (table) => ({
+  uniqueUser: unique('readiness_outcomes_user_unique').on(table.userId),
+}));
+
 // User progress: averageScore is numeric(5,2) in Postgres — the pg driver
 // returns it to JS as a string, which is why legacy code parseFloat()s it.
 export const userProgress = pgTable('user_progress', {

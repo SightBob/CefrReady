@@ -52,6 +52,13 @@ describe('POST /api/admin/questions/bulk-delete', () => {
     expect(mocks.delete).toHaveBeenCalledTimes(1);
   });
 
+  it('มีข้อในชุดวัดความพร้อม A2 ปนมา → 409 และไม่ลบอะไรเลย', async () => {
+    const res = await POST(req({ ids: [5, 2060] }));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain('2060');
+    expect(mocks.delete).not.toHaveBeenCalled();
+  });
+
   it('เกิน 200 ids ได้ 400 และไม่แตะฐานข้อมูล', async () => {
     const ids = Array.from({ length: 201 }, (_, i) => i + 1);
     const res = await POST(req({ ids }));

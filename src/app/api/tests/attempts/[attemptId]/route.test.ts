@@ -10,6 +10,7 @@ const ATTEMPT = {
   id: 5,
   userId: 'owner-id',
   status: 'completed',
+  testTypeId: 'focus-form',
   score: '50',
   totalQuestions: 1,
   correctAnswers: 0,
@@ -76,5 +77,16 @@ describe('GET /api/tests/attempts/[attemptId] — ктоดูได้', () => 
     const res = await GET(request(), props);
     expect(res.status).toBe(200);
     expect((await res.json()).data.attempt.id).toBe(5);
+  });
+
+  it('ชุดวัด A2: เจ้าของที่ไม่ใช่แอดมินเปิดเฉลยไม่ได้ (404)', async () => {
+    mocks.getUser.mockResolvedValue({ id: 'owner-id' });
+    mocks.isAdmin.mockResolvedValue(false);
+    ATTEMPT.testTypeId = 'readiness-check';
+    try {
+      expect((await GET(request(), props)).status).toBe(404);
+    } finally {
+      ATTEMPT.testTypeId = 'focus-form';
+    }
   });
 });

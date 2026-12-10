@@ -5,6 +5,7 @@ import { eq, sql, asc } from 'drizzle-orm';
 import { withAdmin } from '@/lib/admin-route';
 import { revalidateQuestionPool } from '@/lib/full-test/question-pool';
 import { hasGradingContentChanged } from '@/lib/question-stats';
+import { readinessFormOf } from '@/lib/readiness-check/forms';
 import { resolveTapExerciseStatus } from '@/lib/tap-visibility';
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -175,6 +176,10 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ id
   if (error) return error;
   try {
     const questionId = parseInt(params.id);
+    // ข้อในชุดวัดความพร้อม A2 ห้ามลบ — หน้าชุดวัดจะพังและเส้นตัดโซนใช้ไม่ได้
+    if (readinessFormOf(questionId)) {
+      return NextResponse.json({ error: `ข้อนี้อยู่ในชุดวัดความพร้อม A2 (ฟอร์ม ${readinessFormOf(questionId)}) ลบไม่ได้` }, { status: 409 });
+    }
     // user_answers has no FK on question_id by design: deleting a question must
     // not erase the per-item answer history of past attempts (see schema.ts).
     const [deletedQuestion] = await db

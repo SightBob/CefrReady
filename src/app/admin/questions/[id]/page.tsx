@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { readinessFormOf } from '@/lib/readiness-check/forms';
 import Link from 'next/link';
 import { ArrowLeft, Save, Plus, Trash2, Upload, X, LayoutList } from 'lucide-react';
 import ArticleEditor from '@/components/ArticleEditor';
@@ -307,6 +308,13 @@ export default function EditQuestion() {
             <p className="text-slate-600 mt-1">แก้ไขข้อมูลข้อสอบ ID: {questionId}</p>
           </div>
         </div>
+
+        {readinessFormOf(Number(questionId)) && (
+          <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+            <b>ข้อนี้อยู่ในชุดวัดความพร้อม A2 (ฟอร์ม {readinessFormOf(Number(questionId))})</b> — ห้ามลบ และถ้าแก้โจทย์/ตัวเลือก/เฉลย
+            เส้นตัดโซน (66/59) ที่ประเมินไว้จะคลาดเคลื่อน และคะแนนของรอบที่ทำไปแล้วจะเทียบกับรอบใหม่ไม่ได้ แก้เฉพาะเมื่อเฉลยผิดจริงเท่านั้น
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">

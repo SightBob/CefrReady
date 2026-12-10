@@ -16,6 +16,8 @@ import {
   Highlighter,
   BookMarked,
   Sparkle,
+  CalendarDays,
+  ClipboardCheck,
 } from 'lucide-react';
 import MaintenanceToggle from '@/components/admin/MaintenanceToggle';
 import TestSectionMaintenanceToggle from '@/components/admin/TestSectionMaintenanceToggle';
@@ -116,6 +118,24 @@ export default function AdminDashboard() {
       href: '/admin/reports',
       color: 'from-orange-500 to-amber-500',
       bgColor: 'bg-orange-50',
+      count: 0,
+    },
+    {
+      title: 'กิจกรรมรายวัน',
+      description: 'จำนวนคนที่ทำข้อสอบในแต่ละวัน 30 วันล่าสุด แยกตามประเภท',
+      icon: CalendarDays,
+      href: '/admin/activity',
+      color: 'from-sky-500 to-indigo-500',
+      bgColor: 'bg-sky-50',
+      count: 0,
+    },
+    {
+      title: 'ผลชุดวัดความพร้อม A2',
+      description: 'ผลรายคน โซน เทียบผลสอบจริง และ % ถูกรายข้อ',
+      icon: ClipboardCheck,
+      href: '/admin/readiness',
+      color: 'from-amber-400 to-yellow-500',
+      bgColor: 'bg-amber-50',
       count: 0,
     },
     {

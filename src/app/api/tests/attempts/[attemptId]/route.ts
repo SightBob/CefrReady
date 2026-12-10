@@ -7,6 +7,7 @@ import type { DbQuestion } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth-utils';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { isQuestionChangedSinceAttempt } from '@/lib/review-legacy';
+import { READINESS_TEST_TYPE_ID } from '@/lib/readiness-check/forms';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,6 +52,14 @@ export async function GET(request: NextRequest, props: { params: Promise<{ attem
 
     if (attempt.userId !== user.id && !(await isAdminRequest())) {
       // 404 เหมือนไม่มี attempt นี้ — ไม่ให้เดาว่า id ไหนมีอยู่จริง
+      return NextResponse.json(
+        { success: false, error: 'Attempt not found' },
+        { status: 404 }
+      );
+    }
+
+    // ชุดวัดความพร้อม A2 ใช้ข้อคงที่ — ห้ามเปิดเฉลยให้ผู้เรียน ไม่งั้นวัดซ้ำไม่มีความหมาย (แอดมินดูได้)
+    if (attempt.testTypeId === READINESS_TEST_TYPE_ID && !(await isAdminRequest())) {
       return NextResponse.json(
         { success: false, error: 'Attempt not found' },
         { status: 404 }

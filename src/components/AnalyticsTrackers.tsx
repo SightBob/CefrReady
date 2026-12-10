@@ -56,3 +56,14 @@ export function ExplainViewTracker({
 
   return null;
 }
+
+/** เปิดหน้าอธิบายชุดวัดความพร้อม A2 — ขั้นแรกของ funnel: ดู → เริ่ม → ส่งผล */
+export function ReadinessIntroTracker({ form, attemptNumber }: { form: string; attemptNumber: number }) {
+  const posthog = usePostHog();
+
+  useEffect(() => {
+    posthog?.capture('readiness_intro_viewed', { form, attempt_number: attemptNumber });
+  }, [posthog, form, attemptNumber]);
+
+  return null;
+}

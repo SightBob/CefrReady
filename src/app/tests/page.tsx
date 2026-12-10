@@ -43,5 +43,5 @@ export default async function TestsPage() {
   const user = session?.user
     ? { name: session.user.name ?? null, email: session.user.email ?? null }
     : null;
-  return <TestsPageClient sections={sections} user={user} maintenanceSections={maintenance} />;
+  return <TestsPageClient sections={sections} user={user} maintenanceSections={maintenance} readinessEnabled={isAdmin} />;
 }
