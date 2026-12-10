@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'แพลตฟอร์มฝึกข้อสอบ CEFR ออนไลน์ฟรี ครอบคลุม Focus on Form, Focus on Meaning, Form & Meaning และ Listening ระดับ A1-C2 เหมาะสำหรับนักศึกษามหาวิทยาลัยที่ต้องสอบ CEFR',
+    'แพลตฟอร์มฝึกข้อสอบ CEFR ออนไลน์ฟรี สำหรับเตรียมสอบ A2 ครอบคลุม Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมเฉลยและเช็กความพร้อมสอบ เหมาะสำหรับนักศึกษามหาวิทยาลัยที่ต้องสอบ CEFR',
   keywords: [
     'CEFR', 'ข้อสอบ CEFR', 'แนวข้อสอบ CEFR มทส', 'สอบภาษาอังกฤษ มทส',
     'CEFR SUT', 'เตรียมสอบ CEFR', 'ฝึกภาษาอังกฤษ', 'CEFR test online',
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: 'CEFR Ready — แนวข้อสอบ CEFR มาตรฐานสากล',
     description:
-      'ฝึกข้อสอบ CEFR ฟรี ครบทุกทักษะ Focus on Form, Meaning, Listening ระดับ A1-C2 พร้อมคำอธิบายทุกข้อ',
+      'ฝึกข้อสอบเตรียมสอบ CEFR A2 ฟรี Focus on Form, Meaning, Listening พร้อมคำอธิบายทุกข้อ',
     images: [
       {
         url: '/opengraph-image.png',
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'CEFR Ready — แนวข้อสอบ CEFR มาตรฐานสากล',
-    description: 'ฝึกข้อสอบ CEFR ฟรี Focus on Form, Meaning, Listening A1-C2',
+    description: 'ฝึกข้อสอบเตรียมสอบ CEFR A2 ฟรี Focus on Form, Meaning, Listening',
     images: ['/opengraph-image.png'],
   },
   robots: {

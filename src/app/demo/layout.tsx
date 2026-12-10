@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'ทดลองทำข้อสอบ CEFR ฟรี | CEFR Ready',
-    description: 'ลองทดสอบภาษาอังกฤษฟรีโดยไม่ต้องสมัครสมาชิก ระดับ A1-C2',
+    description: 'ลองทดสอบภาษาอังกฤษฟรีโดยไม่ต้องสมัครสมาชิก แนวเตรียมสอบ CEFR A2',
   },
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 const TESTS_DESCRIPTION =
-  'ฝึกทำข้อสอบ CEFR แต่ละทักษะ Focus on Form, Focus on Meaning, Form & Meaning และ Listening ระดับ A1-C2 พร้อมเฉลยทุกข้อ';
+  'ฝึกทำข้อสอบเตรียมสอบ CEFR A2 Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมเฉลยทุกข้อ';
 
 /**
  * metadata ระดับ subtree ของ /tests — เป็นค่าตั้งต้นของหน้าลูกที่ไม่ได้ประกาศเอง
