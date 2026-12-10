@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyUnlessFullTestAllowed } from '@/lib/full-test/access';
 import { db } from '@/db';
 import { testAttempts, questions } from '@/db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -14,6 +15,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ atte
   if (ipError) return ipError;
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  const accessError = await denyUnlessFullTestAllowed();
+  if (accessError) return accessError;
   const limitError = await checkUserRateLimit(user.id, { maxRequests: 30, keySuffix: 'result' });
   if (limitError) return limitError;
   const { attemptId: rawId } = await params;

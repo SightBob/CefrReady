@@ -48,6 +48,7 @@ vi.mock('@/db', () => ({
   },
 }));
 
+vi.mock('@/lib/full-test/access', () => ({ denyUnlessFullTestAllowed: async () => null }));
 import { POST } from './route';
 
 const req = () => new Request('http://localhost/api/tests/full/start', { method: 'POST' });

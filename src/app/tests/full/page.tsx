@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import { isSectionInMaintenance } from '@/lib/test-section-maintenance';
+import { isAdminRequest } from '@/lib/admin-auth';
 
 const FULL_TEST_DESCRIPTION = 'ข้อสอบ CEFR 45 ข้อ ครบทุกพาร์ท ระบบ Adaptive ปรับระดับตามคำตอบ';
 
@@ -49,8 +49,9 @@ const RULES = [
 export default async function FullTestIntroPage() {
   const session = await auth();
 
-  // Admin ปิดปรับปรุง Full Test → หน้าแจ้งเฉพาะพาร์ท
-  if (await isSectionInMaintenance('full')) redirect('/tests/full/maintenance');
+  // ชั่วคราว: Full Test เฉพาะแอดมิน (คู่กับ src/lib/full-test/access.ts) — แอดมินผ่านได้แม้ flag
+  // ปิดปรับปรุงพาร์ท full จะเปิดอยู่ (ตอนถอด gate ให้คืนการเช็ก isSectionInMaintenance('full'))
+  if (!(await isAdminRequest())) redirect('/tests/full/maintenance');
 
   return (
     <div className="intro-fluid flex min-h-svh flex-col bg-[#F7F7F7]">

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyUnlessFullTestAllowed } from '@/lib/full-test/access';
 import { db } from '@/db';
 import { testAttempts, userProgress, questions } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -39,6 +40,8 @@ async function handleStart(request: Request) {
   if (!userId) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
+  const accessError = await denyUnlessFullTestAllowed();
+  if (accessError) return accessError;
 
   const firstPart = FULL_TEST_PART_DISTRIBUTION[0];
 

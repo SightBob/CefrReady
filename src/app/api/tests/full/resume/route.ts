@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { denyUnlessFullTestAllowed } from '@/lib/full-test/access';
 import { db } from '@/db';
 import { testAttempts, questions } from '@/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
@@ -31,6 +32,8 @@ async function handleResume(request: Request) {
   if (!userId) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
+  const accessError = await denyUnlessFullTestAllowed();
+  if (accessError) return accessError;
 
   const [ipThrottleError, rateLimitError] = await Promise.all([
     checkIpThrottle(request, { keySuffix: 'full-resume' }),

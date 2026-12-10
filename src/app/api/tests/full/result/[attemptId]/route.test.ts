@@ -3,6 +3,7 @@ const mocks = vi.hoisted(() => ({ select: vi.fn(), user: vi.fn() }));
 vi.mock('@/db', () => ({ db: { select: mocks.select } }));
 vi.mock('@/lib/auth-utils', () => ({ getCurrentUser: mocks.user }));
 vi.mock('@/lib/api-security', () => ({ checkIpThrottle: async () => null, checkUserRateLimit: async () => null }));
+vi.mock('@/lib/full-test/access', () => ({ denyUnlessFullTestAllowed: async () => null }));
 import { GET } from './route';
 import { calculateFullTestResult } from '@/lib/full-test/result';
 import type { AttemptPathEntry } from '@/lib/full-test/state';

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getCachedSections } from '@/lib/sections';
 import { auth } from '@/lib/auth';
 import { getSectionMaintenanceMap } from '@/lib/test-section-maintenance';
+import { isAdminRequest } from '@/lib/admin-auth';
 import TestsPageClient from './TestsPageClient';
 
 
@@ -31,11 +32,14 @@ async function getSections() {
 }
 
 export default async function TestsPage() {
-  const [sections, session, maintenance] = await Promise.all([
+  const [sections, session, maintenance, isAdmin] = await Promise.all([
     getSections(),
     auth(),
     getSectionMaintenanceMap(),
+    isAdminRequest(),
   ]);
+  // ชั่วคราว: Full Test เฉพาะแอดมิน — คนอื่นเห็นสถานะ "ปิดปรับปรุง"; แอดมินเห็นการ์ดปกติแม้ flag full เปิดอยู่
+  maintenance.full = !isAdmin;
   const user = session?.user
     ? { name: session.user.name ?? null, email: session.user.email ?? null }
     : null;

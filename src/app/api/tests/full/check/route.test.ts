@@ -6,6 +6,7 @@ vi.mock('@/lib/auth', () => ({ auth: async () => ({ user: { id: 'learner' } }) }
 vi.mock('@/lib/api-security', () => ({ validateOrigin: () => null, checkIpThrottle: async () => null, checkUserRateLimit: async () => null }));
 vi.mock('@/lib/auth-utils', () => ({ getCurrentUser: async () => ({ id: 'learner' }) }));
 vi.mock('@/lib/full-test/submit-attempt', () => ({ submitAttempt: vi.fn() }));
+vi.mock('@/lib/full-test/access', () => ({ denyUnlessFullTestAllowed: async () => null }));
 import { POST as check } from './route';
 import { POST as submit } from '../submit/route';
 import { POST as cancel } from '../cancel/route';

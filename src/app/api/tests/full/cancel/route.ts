@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { denyUnlessFullTestAllowed } from '@/lib/full-test/access';
 import { z } from 'zod';
 import { db } from '@/db';
 import { testAttempts } from '@/db/schema';
@@ -21,6 +22,8 @@ export async function POST(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
+  const accessError = await denyUnlessFullTestAllowed();
+  if (accessError) return accessError;
 
   const rateLimitError = await checkUserRateLimit(user.id, { windowMs: 60_000, maxRequests: 10, keySuffix: 'cancel' });
   if (rateLimitError) return rateLimitError;

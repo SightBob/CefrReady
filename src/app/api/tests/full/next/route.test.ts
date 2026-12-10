@@ -13,6 +13,7 @@ vi.mock('@/lib/auth', () => ({ auth: mocks.auth }));
 vi.mock('@/lib/api-security', () => ({ validateOrigin: () => null, checkIpThrottle: async () => null, checkUserRateLimit: async () => null }));
 vi.mock('@/lib/full-test/question-pool', () => ({ getCachedQuestionPool: mocks.pool }));
 vi.mock('@/lib/full-test/log-selection', () => ({ determineSelectionMode: () => 'reuse' }));
+vi.mock('@/lib/full-test/access', () => ({ denyUnlessFullTestAllowed: async () => null }));
 import { POST } from './route';
 
 const question = { id: 1, testTypeId: 'focus-form', cefrLevel: 'B1', difficulty: 'medium', correctAnswer: 'A', article: null };

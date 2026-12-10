@@ -30,6 +30,7 @@ vi.mock('@/db', () => ({
   },
 }));
 
+vi.mock('@/lib/full-test/access', () => ({ denyUnlessFullTestAllowed: async () => null }));
 import { GET } from './route';
 
 const req = () => new Request('http://localhost/api/tests/full/resume');

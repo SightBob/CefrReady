@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { denyUnlessFullTestAllowed } from '@/lib/full-test/access';
 import { z } from 'zod';
 import { db } from '@/db';
 import { testAttempts, questions, questionSelectionLogs } from '@/db/schema';
@@ -29,6 +30,8 @@ export async function POST(request: NextRequest) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  const accessError = await denyUnlessFullTestAllowed();
+  if (accessError) return accessError;
   let body: unknown;
   try { body = await request.json(); } catch {
     return NextResponse.json({ success: false, error: 'Invalid JSON body' }, { status: 400 });
