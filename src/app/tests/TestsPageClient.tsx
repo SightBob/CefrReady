@@ -115,9 +115,9 @@ export default function TestsPageClient({ sections, user, maintenanceSections = 
             จำลองการสอบจริง “ ครอบคลุมเนื้อหาทั้งหมด ”
           </h1>
           <p className="mt-[4px] text-[13px] font-medium leading-[21px] text-[#6f7c8e] lg:text-[17px] lg:font-semibold lg:leading-[28px] lg:text-[#56606F]">
-            ระดับความยากง่ายที่มีตั้งแต่ A1 - B2 กับโจทย์ที่จำลอง
+            ฝึกโจทย์ทุกพาร์ทแบบจับเวลา
             <br className="lg:hidden" />
-            มาให้อย่างครบถ้วน
+            ใช้ซ้อมก่อนสอบจริงเท่านั้น
           </p>
 
           {!fullMaintenance && (

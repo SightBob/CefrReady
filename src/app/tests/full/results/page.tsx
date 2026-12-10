@@ -118,30 +118,8 @@ export default function FullTestResultsPage() {
       headerTitle="สอบจำลองเต็มรูปแบบ"
       durationMinutes={FULL_TEST_TOTAL_SECONDS / 60}
       sectionId="full-test"
-      cefrLevel={result.cefrLevel}
       extraContent={
         <>
-          {result.normalizedScore != null && (
-            <div className="flex w-full items-start justify-between gap-3 rounded-[30px] bg-white px-6 py-[18px]">
-              <div className="min-w-0">
-                <h2 className="text-[18px] font-semibold leading-7 text-[#4a4a4a]">คะแนนรวม</h2>
-                {/* อธิบายว่าสเกล 120 ไม่ใช่เปอร์เซ็นต์ข้อ — เดิมผู้เรียนเห็น 11/45 (24%)
-                    คู่กับ 36/120 แล้วเข้าใจผิดว่าคำนวณผิด */}
-                <p className="text-[12px] leading-5 text-[#64748b]">
-                  ถ่วงน้ำหนักตามระดับความยากของข้อสอบ ไม่ใช่สัดส่วนข้อที่ถูก
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <span className="text-[18px] font-bold text-[#2b6c00]">
-                  {result.normalizedScore}
-                  <span className="text-[14px] font-semibold text-[#64748b]"> / 120</span>
-                </span>
-                <p className="whitespace-nowrap text-[12px] leading-5 text-[#64748b]">
-                  ตอบถูก {result.correctAnswers ?? 0}/{result.totalQuestions} ข้อ ({result.score}%)
-                </p>
-              </div>
-            </div>
-          )}
           {perPartEntries.length > 0 && (
             <div className="w-full rounded-[30px] bg-white pb-6 pl-6 pr-[23px] pt-[18px]">
               <h2 className="text-center text-[18px] font-semibold leading-7 text-[#4a4a4a]">
@@ -172,9 +150,9 @@ export default function FullTestResultsPage() {
             </div>
           )}
           <p className="px-4 text-center text-[13px] leading-[22px] text-[#475569]">
-            ระดับ CEFR ที่แสดงเป็นผลการประเมินจากข้อสอบในระบบ CEFR Ready เพื่อการฝึกฝนเท่านั้น{' '}
-            <span className="font-semibold underline decoration-amber-400 underline-offset-2">ไม่ใช่ผลสอบ CEFR อย่างเป็นทางการ</span>{' '}
-            และอาจแตกต่างจากผลที่ได้รับในการสอบจริง
+            ผลนี้ใช้ซ้อมสอบเท่านั้น{' '}
+            <span className="font-semibold underline decoration-amber-400 underline-offset-2">ไม่ใช่ผลสอบ CEFR อย่างเป็นทางการและไม่ใช่การทำนายคะแนนสอบจริง</span>{' '}
+            เพราะชุดข้อที่ได้ในแต่ละครั้งต่างกัน และวิธีให้คะแนนต่างจากข้อสอบจริง
           </p>
         </>
       }

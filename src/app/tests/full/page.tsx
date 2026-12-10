@@ -23,15 +23,6 @@ export const metadata: Metadata = {
   },
 };
 
-const CEFR_TABLE = [
-  { level: 'C2', range: '101 – 120', desc: 'เชี่ยวชาญสูงสุด' },
-  { level: 'C1', range: '81 – 100', desc: 'ขั้นสูง' },
-  { level: 'B2', range: '61 – 80', desc: 'ขั้นกลางสูง' },
-  { level: 'B1', range: '41 – 60', desc: 'ขั้นกลาง' },
-  { level: 'A2', range: '21 – 40', desc: 'ขั้นต้น' },
-  { level: 'A1', range: '1 – 20', desc: 'ขั้นพื้นฐาน' },
-];
-
 const RULES = [
   'ไม่สามารถย้อนกลับไปแก้ข้อก่อนหน้าได้',
   'หากไม่ตอบและกดข้อถัดไป ข้อนั้นจะถือว่าผิด',
@@ -109,27 +100,8 @@ export default async function FullTestIntroPage() {
         </div>
       </div>
 
-      {/* การ์ดเสริม: ช่วงคะแนน CEFR + กติกา — bg/เส้นปะตาม Figma node 249:3271 (bg #F2F2F2 + border 4px dashed #E2E8F0 + มุมบนโค้ง 30px) */}
+      {/* การ์ดเสริม: กติกา (เดิมมีตารางช่วงคะแนน→CEFR ถอดออกแล้ว เพราะคะแนนจาก Full Test ยังไม่ใช่ผลประเมินระดับ) */}
         <div className="mx-auto mt-[15px] w-[var(--intro-card-w)] max-w-full shrink-0 space-y-[14px] px-0 pb-[20px]">
-          <div className="rounded-tl-[30px] rounded-tr-[30px] border-4 border-dashed border-[#E2E8F0] bg-[#F2F2F2] px-4 pb-5 pt-[18px] md:px-6">
-            <h2 className="text-center text-[18px] font-semibold leading-7 text-[#4a4a4a]">
-              ช่วงคะแนนและระดับ CEFR
-            </h2>
-            <div className="mt-4 flex w-full flex-col gap-[10px]">
-              {CEFR_TABLE.map((row) => (
-                <div key={row.level} className="flex w-full items-center gap-4 rounded-[12px] bg-white px-[14px] py-[10px]">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-[#FFF0AE] text-[14px] font-bold text-[#6C5F2D]">
-                    {row.level}
-                  </span>
-                  <p className="min-w-0 flex-1 text-[14px] font-semibold text-[#1e293b]">{row.desc}</p>
-                  <span className="shrink-0 rounded-[8px] bg-[#F3F3F3] px-[10px] py-1 text-[12px] font-bold text-[#585E5F]">
-                    {row.range}
-                  </span>
-                </div>
-              ))}
-            </div>
-        </div>
-
         <div className="rounded-[30px] bg-white px-4 pb-6 pt-[18px] md:px-6">
           <h2 className="text-center text-[18px] font-semibold leading-7 text-[#4a4a4a]">กติกา</h2>
           <ul className="mt-3 w-full space-y-[8px]">

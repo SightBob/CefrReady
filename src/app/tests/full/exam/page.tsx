@@ -259,8 +259,6 @@ export default function FullTestExamPage() {
       score: result.correctAnswers ?? 0,
       total_questions: result.totalQuestions ?? 0,
       score_percentage: Math.round(result.score ?? 0),
-      normalized_score: result.normalizedScore ?? null,
-      cefr_level: result.cefrLevel ?? null,
       time_spent_seconds: attemptStartedAtRef.current
         ? Math.floor((Date.now() - attemptStartedAtRef.current) / 1000)
         : null,
