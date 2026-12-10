@@ -79,3 +79,7 @@ worker-size.zip
 .secrets.json
 .test-cookie
 make-test-cookie.mjs
+
+# OMC / Playwright state
+state/
+.playwright-cli/

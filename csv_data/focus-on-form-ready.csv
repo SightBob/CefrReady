@@ -1,2 +1,0 @@
-"testTypeId","questionText","optionA","optionB","optionC","optionD","correctAnswer","explanation","cefrLevel","difficulty","testSetId","conversation"
-"focus-form","Waiter: Who asked for eggs and coffee?Customer: I ___ .","did","got","took","made","A","ใช้ did แทนคำกริยา asked ใน past tense เพื่อระบุว่า 'ฉันเป็นคนสั่งไข่และกาแฟเอง'","A2","medium","15",""[{""speaker"":""Waiter"",""text"":""Who asked for eggs and coffee?""},{""speaker"":""Customer"",""text"":""I ___ .""}]""
