@@ -95,19 +95,6 @@ export default function FullTestExamPage() {
     attemptIdRef.current = attemptId;
   }, [attemptId]);
 
-  // Gate: Full Test ถูกปิดปรับปรุง (เช่น พิมพ์ URL ตรง) → หน้าแจ้งเฉพาะพาร์ท
-  useEffect(() => {
-    fetch("/api/tests-maintenance")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { sections?: Record<string, boolean> } | null) => {
-        if (data?.sections?.full) {
-          setMaintenanceBlocked(true);
-          router.replace("/tests/full/maintenance");
-        }
-      })
-      .catch(() => undefined); // fail-open
-  }, [router]);
-
   const setSelectedAnswerSynced = useCallback((answer: string | null) => {
     selectedAnswerRef.current = answer;
     setSelectedAnswer(answer);
@@ -226,6 +213,13 @@ export default function FullTestExamPage() {
       }
     } catch (err) {
       initializedRef.current = false;
+      // ชั่วคราว: Full Test เฉพาะแอดมิน (API ตอบ 403) → หน้าแจ้งเฉพาะพาร์ท
+      // (แทนการเช็ก flag ปิดปรับปรุงฝั่ง client เดิม ที่บังแอดมินด้วย — ตอนถอด gate ให้คืนการเช็กนั้น)
+      if (err instanceof ApiError && err.status === 403) {
+        setMaintenanceBlocked(true);
+        router.replace("/tests/full/maintenance");
+        return;
+      }
       if (err instanceof ApiError && err.status === 401) {
         toast.error("กรุณาเข้าสู่ระบบใหม่");
         router.push("/tests/full");
