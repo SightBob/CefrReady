@@ -218,7 +218,7 @@ UPSTASH_REDIS_REST_TOKEN # Rate limiting
    - ข้อคงที่ 2 ฟอร์ม (A/B สลับกันตามจำนวนรอบที่ทำ) 37 ข้อ/43–44 คะแนน (cloze นับรายช่อง) · รายการข้อ + เส้นตัดอยู่ใน `src/lib/readiness-check/forms.ts` — **เปลี่ยนรายการข้อ = ต้องประเมินเส้นใหม่**
    - เส้นตัด 66% / 59% มาจาก Angoff (ผู้ประเมิน 1 คน) ยังไม่เทียบผลจริง · ปัด % เป็นจำนวนเต็มก่อนตัดโซน · เส้น 70/50 ใน `src/lib/readiness.ts` ยังใช้กับชุดฝึกปกติ (คนละเรื่องกัน)
    - หน้า: `/tests/readiness` (อธิบาย + การ์ดถามผลสอบจริง) → `/tests/readiness/exam` (ไม่มีเมนู/footer, ไม่มีคลังกริยา) · API `/api/tests/readiness/submit`, `/outcome` · ผลสอบจริงที่ผู้ใช้แจ้งอยู่ตาราง `readiness_outcomes` (migration 0057 ใช้มือรันแล้ว)
-   - ห้ามเปิดเฉลย: `/api/tests/attempts/[id]` ตอบ 404 สำหรับ `readiness-check` (ยกเว้นแอดมิน) และแถวประวัติใน `/progress` ลิงก์ไป `/tests/readiness` · ห้ามลบข้อชุดวัด (admin API ตอบ 409)
+   - ห้ามเปิดเฉลย: `/api/tests/attempts/[id]` ตอบ 404 สำหรับ `readiness-check` (ยกเว้นแอดมิน) · ผลแต่ละรอบอยู่ที่ `/tests/readiness/result/[attemptId]` (เจ้าของ/แอดมิน, ไม่มีเฉลย; หน้าสอบเปลี่ยน URL ไปที่นี่หลังส่ง ให้รีเฟรชได้) และแถวประวัติใน `/progress` ลิงก์มาที่นี่ · การ์ดสรุปใน `/progress` ไม่แสดงชุดวัด (ไม่เก็บใน `user_progress`) · ห้ามลบข้อชุดวัด (admin API ตอบ 409)
    - แอดมิน: `/admin/readiness` (ผลรายคน, เทียบผลจริงรายโซน, % ถูกรายข้อ) · `/admin/activity` (คนทำข้อสอบรายวัน)
    - **ตอนเปิดให้ทุกคน** ถอดเงื่อนไขแอดมิน 5 จุด: `src/app/tests/page.tsx` (`readinessEnabled={isAdmin}` → `true`), `src/app/tests/readiness/page.tsx`, `.../exam/page.tsx`, `src/app/api/tests/readiness/submit/route.ts`, `.../outcome/route.ts`
    - ผลสอบจริงของ มทส. อยู่ในระบบของ มทส. เว็บเราดูไม่ได้ — ต้องให้ผู้ใช้แจ้งเอง แล้วปรับเส้นเมื่อมี ~20–30 คน

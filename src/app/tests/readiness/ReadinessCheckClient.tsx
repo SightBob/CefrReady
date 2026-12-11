@@ -133,6 +133,8 @@ export default function ReadinessCheckClient({
         time_spent_seconds: Math.round((Date.now() - new Date(startedAtRef.current).getTime()) / 1000),
       });
       setResult(json.data);
+      // ให้หน้าผลมี URL ของตัวเอง — รีเฟรชแล้วยังเห็นผลเดิม ไม่เด้งกลับไปเริ่มชุดใหม่
+      window.history.replaceState(null, "", `/tests/readiness/result/${json.data.attemptId}`);
       window.scrollTo({ top: 0 });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "บันทึกผลไม่สำเร็จ กรุณาลองใหม่");

@@ -179,7 +179,10 @@ export default function ProgressContent({
   // renders as 0 attempts / 0%. Types absent from the catalogue fall back to
   // whatever `byCategory` has, so the page still works if the query fails.
   const categories: CategoryRow[] = progress.testTypes?.length
-    ? progress.testTypes.map((tt) => {
+    ? progress.testTypes
+      // ชุดวัด A2 ไม่เก็บใน user_progress (ผลเป็นโซน ไม่ใช่ค่าเฉลี่ยฝึก) — ไม่ทำการ์ด ไม่งั้นขึ้น "ยังไม่เคยทำ" ทั้งที่มีประวัติ
+      .filter((tt) => tt.id !== 'readiness-check')
+      .map((tt) => {
         const row = progress.byCategory.find((c) => c.testTypeId === tt.id);
         return {
           testTypeId: tt.id,

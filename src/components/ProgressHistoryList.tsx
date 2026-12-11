@@ -159,8 +159,8 @@ export default function ProgressHistoryList({ attempts }: { attempts: HistoryAtt
                   return (
                     <Fragment key={a.id}>
                       <Link
-                        // ชุดวัด A2 ไม่มีหน้าทบทวน (ห้ามเปิดเฉลย) — พาไปหน้าชุดวัดแทน
-                        href={a.testTypeId === "readiness-check" ? "/tests/readiness" : `/review/${a.id}`}
+                        // ชุดวัด A2 ไม่มีหน้าทบทวน (ห้ามเปิดเฉลย) — พาไปหน้าผลของรอบนั้นแทน
+                        href={a.testTypeId === "readiness-check" ? `/tests/readiness/result/${a.id}` : `/review/${a.id}`}
                         className="flex gap-[11px] max-[379px]:gap-[5px] h-[44px] items-center w-full group shrink-0"
                       >
                         {/* 172:505 → 174px desktop, 172:7326 → 116px mobile */}
