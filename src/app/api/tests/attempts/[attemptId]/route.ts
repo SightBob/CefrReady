@@ -7,6 +7,7 @@ import type { DbQuestion } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth-utils';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { isQuestionChangedSinceAttempt } from '@/lib/review-legacy';
+import { resolveFullTestDisplays } from '@/lib/full-test/display';
 import { READINESS_TEST_TYPE_ID } from '@/lib/readiness-check/forms';
 
 export const dynamic = 'force-dynamic';
@@ -127,6 +128,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ attem
     });
 
     // New regular attempts keep immutable Review data in existing JSONB.
+    // Full Test: ใช้ตัวเลขจาก adaptive_path ให้ตรงกับหน้าผลสอบ (แถวเก่านับช่อง Cloze เป็นรายข้อ)
+    const display = (await resolveFullTestDisplays([{ id: attempt.id, testTypeId: attempt.testTypeId }])).get(attempt.id);
     let reviewItems = legacyReviewItems;
     if (attempt.currentLevels?.__review) {
       const snapshot: unknown = JSON.parse(attempt.currentLevels.__review);
@@ -139,9 +142,9 @@ export async function GET(request: NextRequest, props: { params: Promise<{ attem
           id: attempt.id,
           testTypeId: attempt.testTypeId,
           testTypeName: testType?.name || attempt.testTypeId,
-          score: parseFloat(attempt.score || '0'),
-          totalQuestions: attempt.totalQuestions,
-          correctAnswers: attempt.correctAnswers,
+          score: display?.score ?? parseFloat(attempt.score || '0'),
+          totalQuestions: display?.totalQuestions ?? attempt.totalQuestions,
+          correctAnswers: display?.correctAnswers ?? attempt.correctAnswers,
           startedAt: attempt.startedAt,
           completedAt: attempt.completedAt,
         },

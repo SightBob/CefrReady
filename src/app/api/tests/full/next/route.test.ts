@@ -69,6 +69,36 @@ describe('adaptive next slot integrity', () => {
     }
     expect((attempt.adaptivePath as Array<{ reused: boolean }>).filter((entry) => entry.reused).length).toBe(41);
   });
+  it('grades cloze with the same text normalization as the result summary', async () => {
+    const cloze = {
+      ...question, id: 99, testTypeId: 'form-meaning', correctAnswer: null,
+      article: { blanks: [{ id: 8, correctAnswer: "I'm" }] },
+    };
+    const listening = { ...question, id: 100, testTypeId: 'listening' };
+    mocks.pool.mockResolvedValue([listening]);
+    attempt.adaptivePath = Array.from({ length: 29 }, (_, index) => ({
+      questionId: 1000 + index, testTypeId: FULL_TEST_PART_DISTRIBUTION[index], cefrLevel: 'B1',
+      difficulty: 'medium', wasCorrect: true, selectedAnswer: 'A', orderIndex: index,
+    }));
+    attempt.currentLevels = withSelection(getInitialLevels('B1'), { questionId: 99, slot: 29, reused: false });
+    tx.select = () => {
+      let table: unknown;
+      const chain = {
+        from: (value: unknown) => { table = value; return chain; },
+        where: () => chain,
+        limit: () => chain,
+        for: () => Promise.resolve([attempt]),
+        then: (resolve: (value: unknown) => unknown) => Promise.resolve(
+          table === testAttempts ? [attempt] : table === questions ? [cloze] : [],
+        ).then(resolve),
+      };
+      return chain;
+    };
+    const response = await POST(request({ questionId: 99, questionIndex: 29, selectedAnswer: '{"8":"i’m"}' }));
+    expect(response.status).toBe(200);
+    const entry = (attempt.adaptivePath as Array<{ wasCorrect: boolean }>)[29];
+    expect(entry.wasCorrect).toBe(true);
+  });
   it('rejects an arbitrary question and never writes', async () => {
     expect((await POST(request({ questionId: 999 }))).status).toBe(403);
     expect(mocks.update).not.toHaveBeenCalled();

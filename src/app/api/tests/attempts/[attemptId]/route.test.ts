@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
-const mocks = vi.hoisted(() => ({ getUser: vi.fn(), isAdmin: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getUser: vi.fn(), isAdmin: vi.fn(), displays: vi.fn() }));
 
 vi.mock('@/lib/auth-utils', () => ({ getCurrentUser: mocks.getUser }));
 vi.mock('@/lib/admin-auth', () => ({ isAdminRequest: mocks.isAdmin }));
+vi.mock('@/lib/full-test/display', () => ({ resolveFullTestDisplays: mocks.displays }));
 
 const ATTEMPT = {
   id: 5,
@@ -56,6 +57,7 @@ const props = { params: Promise.resolve({ attemptId: '5' }) };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.displays.mockResolvedValue(new Map());
   (db as unknown as { __reset: () => void }).__reset();
 });
 
@@ -88,5 +90,16 @@ describe('GET /api/tests/attempts/[attemptId] — ктоดูได้', () => 
     } finally {
       ATTEMPT.testTypeId = 'focus-form';
     }
+  });
+
+  it('Full Test ใช้ตัวเลขจาก adaptive_path แทนคอลัมน์ DB (เช่น 32/52 → 29/45)', async () => {
+    mocks.getUser.mockResolvedValue({ id: 'owner-id' });
+    mocks.displays.mockResolvedValue(new Map([[5, { score: 64.44, totalQuestions: 45, correctAnswers: 29 }]]));
+    const res = await GET(request(), props);
+    expect((await res.json()).data.attempt).toMatchObject({
+      score: 64.44,
+      totalQuestions: 45,
+      correctAnswers: 29,
+    });
   });
 });

@@ -5,6 +5,7 @@ import { db } from '@/db';
 import { userProgress, testAttempts, testTypes, users, tapReasonSubmissions } from '@/db/schema';
 import { eq, desc, and, sql, isNotNull } from 'drizzle-orm';
 import ProgressContent from './ProgressContent';
+import { resolveFullTestDisplays } from '@/lib/full-test/display';
 
 export const metadata: Metadata = {
   title: 'ความก้าวหน้าของคุณ',
@@ -149,20 +150,23 @@ export default async function ProgressPage() {
   // pg คืน SUM() ของ integer มาเป็น string → แปลงเป็น number ก่อนส่งให้ UI
   const rewardPoints = Number(rewardAgg?.[0]?.totalPoints ?? 0);
 
-  const formattedAttempts = recentAttempts.map((attempt) => ({
-    id: attempt.id,
-    testTypeId: attempt.testTypeId,
-    testTypeName: testTypeMap.get(attempt.testTypeId)?.name || attempt.testTypeId,
-    score:
-      typeof attempt.score === 'string'
-        ? parseFloat(attempt.score)
-        : attempt.score || 0,
-    totalQuestions: attempt.totalQuestions || 0,
-    correctAnswers: attempt.correctAnswers || 0,
-    // Full Test: ระดับที่คำนวณตอนส่ง (ตรงกับหน้าผลสอบ) · พาร์ทอื่น = null → ประมาณจากเปอร์เซ็นต์
-    cefrLevel: attempt.cefrLevel ?? null,
-    completedAt: attempt.completedAt ? String(attempt.completedAt) : '',
-  }));
+  // Full Test แถวเก่านับช่อง Cloze เป็นรายข้อ — คำนวณใหม่จาก adaptive_path ให้ตรงหน้าผลสอบ
+  const attemptDisplays = await resolveFullTestDisplays(recentAttempts);
+
+  const formattedAttempts = recentAttempts.map((attempt) => {
+    const display = attemptDisplays.get(attempt.id);
+    return {
+      id: attempt.id,
+      testTypeId: attempt.testTypeId,
+      testTypeName: testTypeMap.get(attempt.testTypeId)?.name || attempt.testTypeId,
+      score: display?.score ?? (typeof attempt.score === 'string' ? parseFloat(attempt.score) : attempt.score || 0),
+      totalQuestions: display?.totalQuestions ?? (attempt.totalQuestions || 0),
+      correctAnswers: display?.correctAnswers ?? (attempt.correctAnswers || 0),
+      // Full Test: ระดับที่คำนวณตอนส่ง (ตรงกับหน้าผลสอบ) · พาร์ทอื่น = null → ประมาณจากเปอร์เซ็นต์
+      cefrLevel: attempt.cefrLevel ?? null,
+      completedAt: attempt.completedAt ? String(attempt.completedAt) : '',
+    };
+  });
 
   const profile = profileRow?.[0];
 

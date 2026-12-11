@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { userProgress, testAttempts, testTypes } from '@/db/schema';
 import { eq, desc, and } from 'drizzle-orm';
 import { getCurrentUser } from '@/lib/auth-utils';
+import { resolveFullTestDisplays } from '@/lib/full-test/display';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,16 +60,20 @@ export async function GET(request: NextRequest) {
     const overallAverage = totalTests > 0 ? Math.round(totalScore / totalTests) : 0;
 
     // Format attempts with test type info
-    const formattedAttempts = recentAttempts.map((attempt) => ({
-      id: attempt.id,
-      testTypeId: attempt.testTypeId,
-      testTypeName: testTypeMap.get(attempt.testTypeId)?.name || attempt.testTypeId,
-      score: typeof attempt.score === 'string' ? parseFloat(attempt.score) : (attempt.score || 0),
-      totalQuestions: attempt.totalQuestions || 0,
-      correctAnswers: attempt.correctAnswers || 0,
-      cefrLevel: attempt.cefrLevel ?? null,
-      completedAt: attempt.completedAt,
-    }));
+    const displays = await resolveFullTestDisplays(recentAttempts);
+    const formattedAttempts = recentAttempts.map((attempt) => {
+      const display = displays.get(attempt.id);
+      return {
+        id: attempt.id,
+        testTypeId: attempt.testTypeId,
+        testTypeName: testTypeMap.get(attempt.testTypeId)?.name || attempt.testTypeId,
+        score: display?.score ?? (typeof attempt.score === 'string' ? parseFloat(attempt.score) : (attempt.score || 0)),
+        totalQuestions: display?.totalQuestions ?? (attempt.totalQuestions || 0),
+        correctAnswers: display?.correctAnswers ?? (attempt.correctAnswers || 0),
+        cefrLevel: attempt.cefrLevel ?? null,
+        completedAt: attempt.completedAt,
+      };
+    });
 
     return NextResponse.json({
       success: true,

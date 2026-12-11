@@ -11,7 +11,7 @@ import { getNextLevel, selectQuestion, getPerTypeAnswerHistory, getInitialLevels
 import { determineSelectionMode } from '@/lib/full-test/log-selection';
 import { getCachedQuestionPool } from '@/lib/full-test/question-pool';
 import { sanitizeQuestionForClient } from '@/lib/sanitize-question';
-import { parseStructuredAnswer } from '@/lib/score-utils';
+import { parseStructuredAnswer, normalizeFreeText } from '@/lib/score-utils';
 import { partLevels, readSelection, withSelection, type AttemptPathEntry } from '@/lib/full-test/state';
 
 const bodySchema = z.object({
@@ -94,7 +94,8 @@ export async function POST(request: NextRequest) {
         if (!answer) return NextResponse.json({ success: false, error: 'Invalid structured answer' }, { status: 400 });
         const article = question.article as { blanks?: Array<{ id: number; correctAnswer: string }> };
         wasCorrect = !!article.blanks?.length && article.blanks.every((blank) =>
-          !!answer[String(blank.id)]?.trim() && answer[String(blank.id)].trim().toLowerCase() === blank.correctAnswer.trim().toLowerCase());
+          !!normalizeFreeText(answer[String(blank.id)] ?? '') &&
+          normalizeFreeText(answer[String(blank.id)] ?? '') === normalizeFreeText(blank.correctAnswer));
       } else {
         wasCorrect = !!question.correctAnswer?.trim() && selectedAnswer.trim().toLowerCase() === question.correctAnswer.trim().toLowerCase();
       }
