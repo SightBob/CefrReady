@@ -137,7 +137,7 @@ export default function AdminTestFeedbackPage() {
               </div>
               คะแนนการทดสอบ
               <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">
-                {feedback.length}
+                {feedback.length} รีวิว
               </span>
             </h1>
             <p className="text-slate-500 text-sm mt-1">
@@ -198,7 +198,7 @@ export default function AdminTestFeedbackPage() {
                         style={{ width: `${feedback.length > 0 ? (d.count / feedback.length) * 100 : 0}%` }}
                       />
                     </div>
-                    <span className="text-xs text-slate-400 w-4 text-right">{d.count}</span>
+                    <span className="text-xs text-slate-400 w-8 text-right">{d.count}</span>
                   </div>
                 ))}
               </div>

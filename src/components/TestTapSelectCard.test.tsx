@@ -47,6 +47,10 @@ describe('Tap & Select reasoning UI', () => {
     expect(pending).not.toContain('bg-[#FEF2F2]');
     expect(pending).toContain('เลือกแล้ว — พิมพ์เหตุผล');
   });
+  it('only suggests review mode when the set actually has one', () => {
+    expect(renderToStaticMarkup(<TestTapSelectCard {...props} selectedAnswer="A" />)).not.toContain('โหมดทบทวน');
+    expect(renderToStaticMarkup(<TestTapSelectCard {...props} selectedAnswer="A" reviewAvailable />)).toContain('โหมดทบทวน');
+  });
   it('escapes untrusted AI feedback instead of rendering HTML', () => {
     const html = renderToStaticMarkup(<TestTapSelectCard {...props} selectedAnswer="A" feedback={{ isCorrect: true, ai: { understanding: 'correct', feedback: '<script>alert(1)</script>' } }} />);
     expect(html).not.toContain('<script>'); expect(html).toContain('&lt;script&gt;');

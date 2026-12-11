@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import SectionCard, { type SectionData } from '@/components/SectionCard';
+import ResumeDraftsCard, { type ResumeDraftItem } from '@/components/ResumeDraftsCard';
 
 const ANNOUNCEMENT =
   'CEFR Ready ยังเปิดให้ใช้งาน “ ฟรี ” ทุกพาร์ทข้อสอบ ระหว่างที่เรากำลังพัฒนาข้อสอบให้แม่นยำขึ้น';
@@ -17,9 +18,20 @@ interface TestsPageClientProps {
   maintenanceSections?: Record<string, boolean>;
   /** ชั่วคราว: เฉพาะแอดมิน — ชุดวัด A2 แทน Full Test ในส่วนบนของหน้า (Full Test ไม่มีปุ่มเข้าแล้ว) */
   readinessEnabled?: boolean;
+  /** สถานะชุดวัดของผู้ใช้ — ใช้เลือกข้อความการ์ด */
+  readiness?: { roundsDone: number; lastPct: number | null };
+  /** ชุดที่ผู้ใช้ทำค้างไว้ (ว่าง = ไม่แสดงการ์ด) */
+  resumeItems?: ResumeDraftItem[];
 }
 
-export default function TestsPageClient({ sections, user, maintenanceSections = {}, readinessEnabled = false }: TestsPageClientProps) {
+export default function TestsPageClient({
+  sections,
+  user,
+  maintenanceSections = {},
+  readinessEnabled = false,
+  readiness = { roundsDone: 0, lastPct: null },
+  resumeItems = [],
+}: TestsPageClientProps) {
   const router = useRouter();
   const isAuthenticated = Boolean(user);
   const [showBanner, setShowBanner] = useState(true);
@@ -107,22 +119,43 @@ export default function TestsPageClient({ sections, user, maintenanceSections = 
         <section className="relative px-0 pt-[14px] lg:px-[28px] lg:pt-[30px]">
           {readinessEnabled ? (
             <>
+              {/* ชุดวัดมี 2 รอบ (วัดก่อนฝึก → วัดก่อนสอบจริง) — ข้อความเปลี่ยนตามรอบที่ผู้ใช้ทำแล้ว */}
               <span className="inline-flex items-center rounded-[18px] bg-[#E9F7DF] px-[18px] py-[6px] text-[12px] font-semibold leading-[20px] text-[#2F6B0A] lg:text-[13px]">
-                ใหม่ · ชุดวัดมาตรฐาน 37 ข้อ
+                {readiness.roundsDone === 0
+                  ? 'เริ่มที่นี่ · ชุดวัด 37 ข้อ'
+                  : readiness.roundsDone === 1
+                    ? `รอบแรกได้ ${readiness.lastPct}% · เหลืออีก 1 รอบ`
+                    : `ทำครบ 2 รอบแล้ว · ล่าสุด ${readiness.lastPct}%`}
               </span>
               <h1 className="mt-[12px] text-[16px] font-bold leading-[26px] text-[#334155] lg:mt-[14px] lg:text-[24px] lg:leading-[40px]">
-                เช็กความพร้อม A2 “ ก่อนสอบจริง ”
+                {readiness.roundsDone === 0 ? 'เช็กความพร้อม A2 “ ก่อนเริ่มฝึก ”' : 'เช็กความพร้อม A2 “ ก่อนสอบจริง ”'}
               </h1>
               <p className="mt-[4px] max-w-[230px] text-[13px] font-medium leading-[21px] text-[#6f7c8e] sm:max-w-none lg:text-[17px] lg:font-semibold lg:leading-[28px] lg:text-[#56606F]">
-                ทำครบ 4 พาร์ท ไม่จับเวลา ดูว่าถึงเส้น A2 หรือยัง
-                <br className="hidden lg:block" />
-                และพาร์ทไหนควรฝึกก่อน
+                {readiness.roundsDone === 0 ? (
+                  <>
+                    ไม่จับเวลา ดูว่าห่างเส้น A2 แค่ไหน
+                    <br className="hidden lg:block" />
+                    และพาร์ทไหนควรฝึกก่อน
+                  </>
+                ) : readiness.roundsDone === 1 ? (
+                  <>
+                    รอบที่ 2 ข้อไม่ซ้ำกับรอบแรก{' '}
+                    <br className="hidden lg:block" />
+                    ทำต่อเลย หรือฝึกก่อนแล้วทำใกล้วันสอบก็ได้
+                  </>
+                ) : (
+                  <>
+                    ทำครบ 4 พาร์ท ไม่จับเวลา ดูว่าถึงเส้น A2 หรือยัง
+                    <br className="hidden lg:block" />
+                    และพาร์ทไหนควรฝึกก่อน
+                  </>
+                )}
               </p>
               <Link
                 href="/tests/readiness"
                 className="mt-[18px] flex h-[38px] w-[182px] items-center justify-center rounded-[10px] border-b-[3px] border-r-[2px] border-[#FFDB40] bg-[#FFF0AE] text-[14px] font-semibold text-[#574E29] lg:mt-[30px] lg:h-[51px] lg:w-[298px] lg:rounded-[14px] lg:border-b-[5px] lg:border-r-[4px] lg:text-[16px] lg:font-bold"
               >
-                เริ่มเช็กความพร้อม
+                {readiness.roundsDone === 0 ? 'เริ่มวัดก่อนฝึก' : readiness.roundsDone === 1 ? 'วัดก่อนสอบจริง' : 'ดูผลและวัดซ้ำ'}
               </Link>
             </>
           ) : (
@@ -186,6 +219,8 @@ export default function TestsPageClient({ sections, user, maintenanceSections = 
           className="mt-[26px] h-[9px] max-w-[985px] bg-[url('/tests/squiggle-line.svg')] bg-no-repeat lg:mx-[28px] lg:mt-[47px] lg:max-w-none lg:bg-[url('/bg/squiggle-line.svg')]"
           style={{ backgroundSize: '100% 100%' }}
         />
+
+        <ResumeDraftsCard items={resumeItems} />
 
         {/* 580:1665 — blue panel 1152×301 (#E6F0F8, radius 29) holds the
             heading row (top 404) and the card grid (top 455) on desktop only;

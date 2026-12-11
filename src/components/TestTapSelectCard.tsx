@@ -30,6 +30,7 @@ export default function TestTapSelectCard({
   checking = false,
   error,
   onSkipFeedback,
+  reviewAvailable = false,
 }: {
   title: string;
   hint?: string;
@@ -46,6 +47,8 @@ export default function TestTapSelectCard({
   checking?: boolean;
   error?: string;
   onSkipFeedback?: () => void;
+  /** ชุดนี้มีปุ่ม "โหมดทบทวน" จริงไหม — ไม่มี = ไม่ชวนให้เปิด (เดิมชวนทุกชุด ผู้ใช้หาปุ่มไม่เจอ) */
+  reviewAvailable?: boolean;
 }) {
   // เลื่อนไปกล่อง “เหตุผลที่เลือกข้อนี้” แบบ smooth เมื่อ user ตอบ (unanswered -> answered)
   // pattern เดียวกับ ListeningAudioPlayer / FocusFormQuestionCard
@@ -172,12 +175,14 @@ export default function TestTapSelectCard({
         <div className="flex flex-wrap items-center gap-3.5">
           <h3 className="text-base font-medium leading-8 text-[#1E293B]">เหตุผลที่เลือกข้อนี้</h3>
           {/* Figma 172:12729 — pill h31 r32 pl7 pr17 py6, ไอคอนอยู่ในช่อง 23px, gap 3px */}
+          {reviewAvailable && (
           <div className="inline-flex max-w-full items-center gap-[3px] rounded-full bg-[#ECF6FF] pl-[7px] pr-[17px] py-1.5 text-xs font-medium leading-5 text-[#46515F]">
             <span className="grid size-[23px] shrink-0 place-items-center">
               <Lightbulb className="h-[15px] w-[11px] shrink-0 text-[#6D88EE]" aria-hidden="true" />
             </span>
             <span>หากยังไม่แน่ใจคำตอบ ลองเปิด <strong className='text-[#6D88EE]'>“โหมดทบทวน”</strong> เพื่อให้คุณ <strong className='text-[#6D88EE]'>“ทำโจทย์จริงได้”</strong> แบบเข้าใจมากขึ้น</span>
           </div>
+          )}
         </div>
         {/* Figma 172:12734 — สูง 63px r12 ขอบ 1.6px #E2E8F0, px 16, ช่องดินสอ 28px r8 */}
         <label className="flex min-h-[3.9375rem] w-full items-center gap-3 rounded-xl border-[1.6px] border-[#E2E8F0] bg-white px-4 py-3">

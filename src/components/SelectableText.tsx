@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { createContext, useState, useRef, useEffect, useCallback, useContext } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Loader2, Volume2, BookOpen, Languages } from 'lucide-react';
 
@@ -79,12 +79,16 @@ function getBadgePosition(rect: DOMRect, badgeWidth: number, badgeHeight: number
   return { left: `${left}px`, top: `${rect.bottom + gap}px` };
 }
 
+/** true = แสดงข้อความเฉยๆ ไม่มีพจนานุกรม/แปล (ใช้ในชุดวัด A2 — สอบจริงไม่มีตัวช่วย และคลิกคำต้องเลือกตัวเลือกได้) */
+export const DictionaryDisabledContext = createContext(false);
+
 export default function SelectableText({
   text,
   contextSentence,
   className = '',
   inline = false,
 }: SelectableTextProps) {
+  const dictionaryDisabled = useContext(DictionaryDisabledContext);
   const [popup, setPopup] = useState<PopupState | null>(null);
   const [dictData, setDictData] = useState<DictData | null>(null);
   const [dictLoading, setDictLoading] = useState(false);
@@ -189,6 +193,14 @@ export default function SelectableText({
 
   const Container = inline ? 'span' : 'div';
   const TextWrapper = inline ? 'span' : 'p';
+
+  if (dictionaryDisabled) {
+    return (
+      <Container className={className}>
+        <TextWrapper className={inline ? '' : 'leading-relaxed '}>{text}</TextWrapper>
+      </Container>
+    );
+  }
 
   return (
     <>

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCachedSections } from '@/lib/sections';
 import { isSectionInMaintenance } from '@/lib/test-section-maintenance';
+import { auth } from '@/lib/auth';
+import { getResumableDrafts } from '@/lib/test-draft';
 import SectionTestSetCard from '@/components/SectionTestSetCard';
 
 
@@ -64,6 +66,19 @@ export default async function SectionPage({
   if (await isSectionInMaintenance(sectionId)) redirect(`/tests/${sectionId}/maintenance`);
 
   const activeSets = section.testSets.filter((testSet) => testSet.isActive);
+
+  // ชุดที่ทำค้าง → ป้าย "ทำค้าง x/y" บนการ์ด · พลาดก็แค่ไม่มีป้าย
+  const session = await auth();
+  const resumeBySet = new Map<number, { done: number; total: number }>();
+  if (session?.user?.id) {
+    try {
+      for (const draft of await getResumableDrafts(session.user.id, [sectionId])) {
+        resumeBySet.set(draft.setId, { done: draft.done, total: draft.total });
+      }
+    } catch (err) {
+      console.error('[tests/[sectionId]] Failed to load resumable drafts:', err);
+    }
+  }
 
   return (
     <div className="relative min-h-svh bg-white pb-8">
@@ -141,6 +156,7 @@ export default async function SectionPage({
                 testSet={testSet}
                 sectionId={section.id}
                 duration={section.duration}
+                resume={resumeBySet.get(testSet.id) ?? null}
               />
             ))}
           </div>

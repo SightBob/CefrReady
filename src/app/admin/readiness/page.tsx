@@ -88,8 +88,9 @@ export default async function AdminReadinessPage() {
   const avg = rows.length ? Math.round(rows.reduce((s, r) => s + r.pct, 0) / rows.length) : 0;
 
   // ปรับเส้น: ใช้รอบล่าสุดก่อนวันที่แจ้งผล (ไม่มี = รอบล่าสุด) ของแต่ละคนที่แจ้งผลแล้ว
+  // นับเฉพาะรอบ 1–2 — รอบ 3+ ข้อซ้ำกับที่เคยทำ คะแนนสูงเกินจริง จะทำให้เส้นตัดเพี้ยน
   const calibration = outcomes.flatMap((o) => {
-    const mine = rows.filter((r) => r.userId === o.userId);
+    const mine = rows.filter((r) => r.userId === o.userId && r.attemptNumber <= 2);
     const before = mine.filter((r) => r.completedAt && r.completedAt <= o.updatedAt);
     const last = (before.length ? before : mine).at(-1);
     return last ? [{ zone: last.zone, passed: o.passed }] : [];
@@ -130,7 +131,7 @@ export default async function AdminReadinessPage() {
         <section className={card}>
           <h2 className="text-xl font-bold text-slate-900">เทียบกับผลสอบ มทส. จริง ({calibration.length} คนที่แจ้งผล)</h2>
           <p className="mt-1 text-sm text-slate-500">
-            ถ้าเส้นตัดดี: โซน &quot;ถึง A2&quot; ควรผ่านจริงเกือบทั้งหมด และโซน &quot;ยังไม่ถึง&quot; ควรผ่านน้อย · ต้องมีอย่างน้อย ~20–30 คนก่อนปรับเส้น
+            ถ้าเส้นตัดดี: โซน &quot;ถึง A2&quot; ควรผ่านจริงเกือบทั้งหมด และโซน &quot;ยังไม่ถึง&quot; ควรผ่านน้อย · ต้องมีอย่างน้อย ~20–30 คนก่อนปรับเส้น · นับเฉพาะรอบ 1–2 (รอบ 3+ ข้อซ้ำ ไม่นำมาคิด)
           </p>
           <table className="mt-4 w-full text-sm">
             <thead className="text-left text-slate-500">
@@ -165,7 +166,7 @@ export default async function AdminReadinessPage() {
                   <tr key={r.id} className="border-t border-slate-100">
                     <td className="py-2 text-slate-600">{fmt(r.completedAt)}</td>
                     <td className="max-w-[240px] truncate">{r.email ?? r.userId}</td>
-                    <td>{r.attemptNumber}</td>
+                    <td>{r.attemptNumber}{r.attemptNumber > 2 && <span className="ml-1 text-xs text-slate-400">(ซ้ำ)</span>}</td>
                     <td>{r.form}</td>
                     <td>{r.correct}/{r.total}</td>
                     <td className="font-semibold">{r.pct}%</td>

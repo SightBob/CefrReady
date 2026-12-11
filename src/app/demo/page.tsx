@@ -39,13 +39,13 @@ export default function DemoTestsPage() {
       sectionTitle="ทดลองทำข้อสอบตัวอย่าง"
     >
       <div className="mt-6 rounded-[14px] bg-[#F2F8FC] px-4 py-3 text-[13px] font-medium leading-[20px] text-[#53657F] lg:mt-8 lg:px-5">
-        <p>🎉 These are short sample tests.</p>
+        {/* ข้อความกลาง ๆ ใช้ได้ทั้งคนที่ล็อกอินแล้วและยังไม่ล็อกอิน (หน้านี้ static ไม่เช็ก session) */}
+        <p>🎉 ชุดนี้เป็นข้อสอบตัวอย่างแบบสั้น</p>
         <p>
-          For full tests with 20-30 questions and progress tracking,{' '}
+          อยากทำชุดเต็ม 20–30 ข้อ พร้อมเก็บพัฒนาการ{' '}
           <Link href="/tests" className="font-semibold text-[#2A4246] underline underline-offset-2">
-            login here
+            ไปที่หน้าข้อสอบทั้งหมด
           </Link>
-          .
         </p>
       </div>
     </TestsLandingShell>

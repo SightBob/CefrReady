@@ -3,7 +3,7 @@ import {
   READINESS_NEAR_PCT,
   READINESS_REACHED_PCT,
   READINESS_ZONE_LABELS,
-  type ReadinessForm,
+  readinessRoundLabel,
   type ReadinessPartScore,
   type ReadinessZone,
 } from "@/lib/readiness-check/forms";
@@ -41,12 +41,16 @@ const PRACTICE_LABELS: Record<string, string> = {
 const unitOf = (part: string) => (part === "form-meaning" ? "ช่อง" : "ข้อ");
 
 export default function ReadinessResultView({
-  form,
+  round,
+  roundsDone,
   questionCount,
   result,
   previousPct = null,
 }: {
-  form: ReadinessForm;
+  /** รอบของผลนี้ (1 = วัดก่อนฝึก, 2 = วัดก่อนสอบจริง, 3+ = วัดซ้ำ) */
+  round: number;
+  /** จำนวนรอบที่ผู้ใช้ทำเสร็จทั้งหมดตอนนี้ — ใช้บอกว่ารอบต่อไปคืออะไร */
+  roundsDone: number;
   questionCount: number;
   result: ReadinessResult;
   /** % ของรอบก่อน — มีค่า = โชว์การเปลี่ยนแปลง (ให้ผู้ใช้เห็นว่าตัวเองดีขึ้น) */
@@ -56,14 +60,14 @@ export default function ReadinessResultView({
   const weakest = [...result.parts].sort((a, b) => a.correct / a.total - b.correct / b.total)[0];
   const cloze = result.parts.find((p) => p.testTypeId === "form-meaning");
   const delta = previousPct == null ? null : pct - Math.round(previousPct);
-  const nextForm = form === "A" ? "B" : "A";
+  const nextRound = roundsDone + 1;
 
   return (
     <div className="min-h-svh bg-[#F7F7F7] px-4 pb-[130px] pt-8 md:pt-12">
       <div className="mx-auto max-w-[560px] space-y-4">
         {/* ผลรวม: โซน → % → แถบเทียบเส้น → ที่มาของคะแนน */}
         <section className="rounded-[30px] bg-white px-6 pb-6 pt-7 text-center">
-          <p className="text-[13px] font-semibold text-[#64748B]">ผลเช็กความพร้อม A2 · ฟอร์ม {form}</p>
+          <p className="text-[13px] font-semibold text-[#64748B]">ผลเช็กความพร้อม A2 · {readinessRoundLabel(round)}</p>
           <p className={`mx-auto mt-3 inline-block rounded-full border-2 px-5 py-1.5 text-[18px] font-bold ${ZONE_STYLES[result.zone].pill}`}>
             {READINESS_ZONE_LABELS[result.zone]}
           </p>
@@ -138,12 +142,29 @@ export default function ReadinessResultView({
           </ul>
         </section>
 
-        <p className="rounded-[14px] bg-white px-4 py-3 text-center text-[13px] leading-6 text-[#475569]">
-          วัดซ้ำได้หลังฝึกไปสักพัก (แนะนำเว้น 1–2 สัปดาห์){" "}
-          {previousPct == null
-            ? `ครั้งหน้าจะได้ฟอร์ม ${nextForm} ข้อไม่ซ้ำกับครั้งนี้`
-            : `ครั้งหน้าจะวนกลับมาฟอร์ม ${nextForm} ที่เคยทำแล้ว คะแนนอาจสูงกว่าความสามารถจริงเล็กน้อย`}
-        </p>
+        {/* รอบต่อไป — ชุดวัดมี 2 รอบที่ข้อไม่ซ้ำกัน ผู้ใช้หลายคนไม่รู้ จึงบอกตรงนี้พร้อมปุ่มไปทำต่อ */}
+        {nextRound === 2 ? (
+          <section className="rounded-[30px] bg-white px-6 py-5 text-center">
+            <p className="text-[13px] font-semibold text-[#64748B]">รอบต่อไป</p>
+            <h2 className="mt-1 text-[18px] font-bold text-[#334155]">{readinessRoundLabel(2)}</h2>
+            <p className="mt-1 text-[13px] leading-6 text-[#475569]">
+              37 ข้อ ไม่ซ้ำกับรอบนี้ · ทำต่อเลยเพื่อยืนยันผลก็ได้
+              <br />
+              หรือฝึกพาร์ทที่อ่อนก่อน แล้วค่อยทำใกล้วันสอบเพื่อดูว่าพัฒนาขึ้นแค่ไหน
+            </p>
+            <Link
+              href="/tests/readiness"
+              className="mx-auto mt-4 flex h-[44px] w-full max-w-[280px] items-center justify-center rounded-[12px] border border-[#eaeaea] bg-white text-[15px] font-semibold text-[#524924] shadow-[3px_3px_0px_#d5d3d3]"
+            >
+              ทำรอบ{readinessRoundLabel(2)}
+            </Link>
+          </section>
+        ) : (
+          <p className="rounded-[14px] bg-white px-4 py-3 text-center text-[13px] leading-6 text-[#475569]">
+            ทำครบทั้ง 2 รอบแล้ว (วัดก่อนฝึก + วัดก่อนสอบจริง) · วัดอีกได้ แต่ข้อจะซ้ำกับรอบที่เคยทำ
+            คะแนนอาจสูงกว่าความสามารถจริงเล็กน้อย
+          </p>
+        )}
 
         <p className="px-2 text-center text-[12px] leading-5 text-[#64748B]">
           ผลนี้เป็นแนวทางเบื้องต้น ไม่ใช่ผลสอบจริงของ มทส. เส้นแบ่งโซนยังอยู่ระหว่างปรับให้ตรงกับผลสอบจริง

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { READINESS_FORMS, getReadinessZone, pickReadinessForm, scoreReadiness } from './forms';
+import { READINESS_FORMS, getReadinessZone, pickReadinessForm, readinessRoundLabel, scoreReadiness } from './forms';
 
 const mcq = (id: number, testTypeId: string, correctAnswer = 'A') => ({
   id, testTypeId, correctAnswer, explanation: null, article: null,
@@ -47,5 +47,14 @@ describe('readiness-check forms', () => {
       { testTypeId: 'form-meaning', correct: 1, total: 2 },
       { testTypeId: 'listening', correct: 0, total: 1 },
     ]);
+  });
+});
+
+describe('readinessRoundLabel', () => {
+  it('รอบ 1 = วัดก่อนฝึก (ฟอร์ม A), รอบ 2 = วัดก่อนสอบจริง (ฟอร์ม B), รอบ 3+ = วัดซ้ำ', () => {
+    expect([1, 2, 3, 4].map((n) => readinessRoundLabel(n))).toEqual(['วัดก่อนฝึก', 'วัดก่อนสอบจริง', 'วัดซ้ำ', 'วัดซ้ำ']);
+    expect([1, 2, 3].map((n) => readinessRoundLabel(n, 'short'))).toEqual(['ก่อนฝึก', 'ก่อนสอบ', 'วัดซ้ำ']);
+    // ชื่อรอบต้องตรงกับฟอร์มที่ระบบสลับให้ (เลขรอบ = จำนวนที่ทำแล้ว + 1)
+    expect([pickReadinessForm(0), pickReadinessForm(1)]).toEqual(['A', 'B']);
   });
 });

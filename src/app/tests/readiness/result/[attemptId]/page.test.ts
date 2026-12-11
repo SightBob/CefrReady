@@ -59,12 +59,19 @@ describe('/tests/readiness/result/[attemptId]', () => {
     await expect(Page(props('abc'))).rejects.toThrow('NOT_FOUND');
   });
 
-  it('เจ้าของเปิดได้ · % ปัดแล้วตรงกับโซน (65.91 → 66 = ถึง A2)', async () => {
+  it('เจ้าของเปิดได้ · % ปัดแล้วตรงกับโซน (65.91 → 66 = ถึง A2) · รอบที่ 2 เทียบกับรอบแรก', async () => {
     mocks.auth.mockResolvedValue({ user: { id: 'owner' } });
-    mocks.queue = [[ATTEMPT], [{ questionId: 2169, selectedAnswer: 'A' }], [], [{ score: '50.00' }]];
+    const rounds = [{ id: 3, score: '50.00', completedAt: null }, { id: 9, score: '65.91', completedAt: null }];
+    mocks.queue = [[ATTEMPT], [{ questionId: 2169, selectedAnswer: 'A' }], [], rounds];
     const el = (await Page(props())) as { props: Record<string, unknown> };
-    expect(el.props.form).toBe('B');
+    expect(el.props).toMatchObject({ round: 2, roundsDone: 2, previousPct: 50 });
     expect(el.props.result).toMatchObject({ percentage: 66, zone: 'reached', correct: 29, total: 44 });
-    expect(el.props.previousPct).toBe(50);
+  });
+
+  it('รอบแรก → ไม่มีคะแนนเทียบ · ยังเหลือรอบที่ 2', async () => {
+    mocks.auth.mockResolvedValue({ user: { id: 'owner' } });
+    mocks.queue = [[ATTEMPT], [{ questionId: 2060, selectedAnswer: 'A' }], [], [{ id: 9, score: '65.91', completedAt: null }]];
+    const el = (await Page(props())) as { props: Record<string, unknown> };
+    expect(el.props).toMatchObject({ round: 1, roundsDone: 1, previousPct: null });
   });
 });

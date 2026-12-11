@@ -2,17 +2,18 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { and, count, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { readinessOutcomes, testAttempts } from '@/db/schema';
+import { readinessOutcomes } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { isAdminRequest } from '@/lib/admin-auth';
 import {
   READINESS_NEAR_PCT,
   READINESS_REACHED_PCT,
-  READINESS_TEST_TYPE_ID,
   pickReadinessForm,
+  readinessRoundLabel,
 } from '@/lib/readiness-check/forms';
+import { getReadinessRounds } from '@/lib/readiness-check/rounds';
 import { ReadinessIntroTracker } from '@/components/AnalyticsTrackers';
 import ReadinessOutcomeAsk from './ReadinessOutcomeAsk';
 
@@ -28,7 +29,7 @@ const PARTS = ['ไวยากรณ์ 12 ข้อ', 'ความหมา�
 const RULES = [
   'ไม่จับเวลา ย้อนกลับแก้ข้อก่อนหน้าได้ ข้อที่ไม่ตอบนับว่าผิด',
   'ผลออกทีเดียวตอนท้าย · ปิดหน้านี้แล้วคำตอบเก็บไว้เฉพาะในแท็บเดิม',
-  'วัดซ้ำได้หลังฝึก (แนะนำเว้น 1–2 สัปดาห์) ครั้งหน้าสลับเป็นอีกฟอร์ม',
+  'ผลทุกรอบดูย้อนหลังได้ที่หน้าความก้าวหน้า',
 ];
 
 const ZONES = [
@@ -47,20 +48,15 @@ export default async function ReadinessIntroPage() {
   // ชั่วคราว: เฉพาะแอดมินจนกว่าจะเปิดชุดวัด (คู่กับ /api/tests/readiness/submit)
   if (!userId || !(await isAdminRequest())) redirect('/tests');
 
-  const [[{ done }], outcome] = await Promise.all([
-    db
-      .select({ done: count() })
-      .from(testAttempts)
-      .where(and(
-        eq(testAttempts.userId, userId),
-        eq(testAttempts.testTypeId, READINESS_TEST_TYPE_ID),
-        eq(testAttempts.status, 'completed'),
-      )),
+  const [rounds, outcome] = await Promise.all([
+    getReadinessRounds(userId),
     db.select({ id: readinessOutcomes.id }).from(readinessOutcomes).where(eq(readinessOutcomes.userId, userId)).limit(1),
   ]);
+  const done = rounds.length;
   // ถามผลสอบจริงเฉพาะคนที่เคยทำชุดวัดแล้วและยังไม่เคยแจ้ง
   const askOutcome = done > 0 && outcome.length === 0;
   const form = pickReadinessForm(done);
+  const round = done + 1;
 
   return (
     <div className="intro-fluid flex min-h-svh flex-col bg-[#F7F7F7]">
@@ -96,7 +92,7 @@ export default async function ReadinessIntroPage() {
             ดูว่าตอนนี้คุณถึงเส้น A2 หรือยัง และพาร์ทไหนควรฝึกก่อน
           </p>
           <div className="mt-[var(--intro-stats-gap)] flex flex-col items-center gap-[11px] md:flex-row">
-            {['37 ข้อ', 'ไม่จับเวลา', `ฟอร์ม ${form}`].map((text) => (
+            {['37 ข้อ', 'ไม่จับเวลา', readinessRoundLabel(round)].map((text) => (
               <div key={text} className="flex h-[52px] w-[193px] items-center justify-center rounded-[14px] bg-[#F8F6EF]">
                 <p className="text-center text-[length:var(--intro-bubble-size)] font-semibold leading-[24px] text-[#6C5F2D]">{text}</p>
               </div>
@@ -107,6 +103,59 @@ export default async function ReadinessIntroPage() {
 
       <div className="mx-auto mt-[15px] w-[var(--intro-card-w)] max-w-full shrink-0 space-y-[14px] pb-[20px]">
         {askOutcome && <ReadinessOutcomeAsk />}
+        {/* ชุดวัดมี 2 รอบ ข้อไม่ซ้ำกัน — โชว์สถานะทั้งสองรอบ ผู้ใช้จะได้รู้ว่ามีรอบที่ 2 และทำต่อได้ */}
+        <section className="rounded-[30px] bg-white px-4 pb-5 pt-[18px] md:px-6">
+          <h2 className="text-center text-[16px] font-semibold leading-7 text-[#4a4a4a]">มี 2 รอบ ข้อไม่ซ้ำกัน</h2>
+          <ol className="mt-3 space-y-[8px]">
+            {[1, 2].map((n) => {
+              const doneRound = rounds[n - 1];
+              const isCurrent = n === round;
+              return (
+                <li
+                  key={n}
+                  className={`flex items-center gap-3 rounded-[14px] px-4 py-3 ${isCurrent ? 'border-2 border-[#FFDB40] bg-[#FFF6D1]' : 'bg-[#F8F6EF]'}`}
+                >
+                  <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#6C5F2D]">{n}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold text-[#334155]">{readinessRoundLabel(n)}</p>
+                    <p className="text-[12px] leading-5 text-[#64748B]">
+                      {n === 1 ? 'ดูว่าตอนนี้ห่างเส้น A2 แค่ไหน พาร์ทไหนควรฝึกก่อน' : 'ทำต่อทันทีก็ได้ หรือฝึกก่อนแล้วทำใกล้วันสอบ'}
+                    </p>
+                  </div>
+                  {doneRound ? (
+                    <Link
+                      href={`/tests/readiness/result/${doneRound.attemptId}`}
+                      className="shrink-0 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#2F6B0A] underline-offset-2 hover:underline"
+                    >
+                      ทำแล้ว {Math.round(doneRound.score)}%
+                    </Link>
+                  ) : isCurrent ? (
+                    <span className="shrink-0 rounded-full bg-[#FFDB40] px-3 py-1 text-[12px] font-semibold text-[#524924]">รอบนี้</span>
+                  ) : (
+                    <span className="shrink-0 text-[12px] text-[#94A3B8]">ยังไม่ทำ</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {done >= 2 && (
+            <p className="mt-3 text-center text-[12px] leading-5 text-[#64748B]">
+              ทำครบ 2 รอบแล้ว · รอบนี้เป็นการวัดซ้ำ ข้อจะซ้ำกับรอบ “{readinessRoundLabel(form === 'A' ? 1 : 2)}”
+              คะแนนอาจสูงกว่าความสามารถจริงเล็กน้อย
+            </p>
+          )}
+          {/* รอบ 3+ ไม่มีแถวในรายการด้านบน — ลิงก์ผลวัดซ้ำล่าสุดไว้ ไม่งั้นต้องไปหาในหน้าความก้าวหน้า */}
+          {done > 2 && (
+            <p className="mt-2 text-center text-[12px] leading-5">
+              <Link
+                href={`/tests/readiness/result/${rounds[done - 1].attemptId}`}
+                className="font-semibold text-[#2F6B0A] underline underline-offset-2"
+              >
+                ผลวัดซ้ำล่าสุด {Math.round(rounds[done - 1].score)}% →
+              </Link>
+            </p>
+          )}
+        </section>
         <section className="rounded-[30px] bg-white px-4 pb-5 pt-[18px] md:px-6">
           <h2 className="text-center text-[16px] font-semibold leading-7 text-[#4a4a4a]">มี 4 พาร์ท</h2>
           <ul className="mt-2 flex flex-wrap justify-center gap-[8px]">

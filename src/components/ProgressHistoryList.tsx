@@ -23,6 +23,8 @@ export interface HistoryAttempt {
   /** Full Test: ระดับจาก server (ตรงกับหน้าผลสอบ) · null = ประมาณจากเปอร์เซ็นต์ */
   cefrLevel?: string | null;
   completedAt: string;
+  /** บรรทัดเล็กใต้ชื่อ (ชุดวัด A2: "ฟอร์ม A") */
+  subLabel?: string | null;
 }
 
 const RANGE_OPTIONS = [
@@ -168,9 +170,20 @@ export default function ProgressHistoryList({ attempts }: { attempts: HistoryAtt
                             rail on a 320-360px phone (arrow tile clipped) → shrink the
                             chips only there; 390px and up keep the exact mock values. */}
                         <div className="bg-white h-full w-[116px] max-[379px]:w-[70px] min-[992px]:w-[174px] shrink-0 rounded-[7px] px-[8px] max-[379px]:px-[6px] py-[8px] flex items-center justify-center">
-                          <span className="text-[#525c6c] text-[13px] font-semibold leading-[24px] truncate">
-                            {a.testTypeName}
-                          </span>
+                          {a.subLabel ? (
+                            <span className="flex min-w-0 flex-col items-center">
+                              <span className="max-w-full truncate text-[13px] max-[379px]:text-[11px] font-semibold leading-[16px] text-[#525c6c]">
+                                {a.testTypeName}
+                              </span>
+                              <span className="max-w-full truncate text-[11px] max-[379px]:text-[10px] leading-[14px] text-[#8a94a6]">
+                                {a.subLabel}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-[#525c6c] text-[13px] font-semibold leading-[24px] truncate">
+                              {a.testTypeName}
+                            </span>
+                          )}
                         </div>
                         <div className="bg-white h-full w-[61px] max-[379px]:w-[52px] min-[992px]:w-[88px] shrink-0 rounded-[7px] px-[8px] max-[379px]:px-[4px] py-[8px] flex items-center justify-center">
                           <span className="text-[#525c6c] text-[12px] font-semibold leading-[22px] tracking-[0.16px]">

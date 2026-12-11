@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { and, desc, eq, inArray, lt } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { questions, testAttempts, userAnswers } from '@/db/schema';
 import { auth } from '@/lib/auth';
@@ -12,6 +12,7 @@ import {
   readinessFormOf,
   scoreReadiness,
 } from '@/lib/readiness-check/forms';
+import { getReadinessRounds } from '@/lib/readiness-check/rounds';
 import ReadinessResultView from '../../ReadinessResultView';
 
 export const dynamic = 'force-dynamic';
@@ -53,21 +54,9 @@ export default async function ReadinessResultPage(props: { params: Promise<{ att
   if (!form) notFound();
 
   const ids = READINESS_FORMS[form];
-  const [rows, [previous]] = await Promise.all([
+  const [rows, rounds] = await Promise.all([
     db.select().from(questions).where(inArray(questions.id, [...ids])),
-    attempt.completedAt
-      ? db
-        .select({ score: testAttempts.score })
-        .from(testAttempts)
-        .where(and(
-          eq(testAttempts.userId, attempt.userId),
-          eq(testAttempts.testTypeId, READINESS_TEST_TYPE_ID),
-          eq(testAttempts.status, 'completed'),
-          lt(testAttempts.completedAt, attempt.completedAt),
-        ))
-        .orderBy(desc(testAttempts.completedAt))
-        .limit(1)
-      : Promise.resolve([]),
+    getReadinessRounds(attempt.userId),
   ]);
   const ordered = ids.flatMap((qid) => rows.filter((r) => r.id === qid));
   const answers = Object.fromEntries(
@@ -76,10 +65,12 @@ export default async function ReadinessResultPage(props: { params: Promise<{ att
   // รายพาร์ทคำนวณจากคำตอบที่เก็บไว้ · คะแนนรวมใช้ค่าที่บันทึกตอนส่ง ให้ตรงกับแถวประวัติเสมอ
   const { parts } = scoreReadiness(ordered, answers);
   const percentage = Math.round(Number(attempt.score ?? 0));
+  const index = rounds.findIndex((r) => r.attemptId === id);
 
   return (
     <ReadinessResultView
-      form={form}
+      round={index + 1}
+      roundsDone={rounds.length}
       questionCount={ids.length}
       result={{
         percentage,
@@ -88,7 +79,7 @@ export default async function ReadinessResultPage(props: { params: Promise<{ att
         zone: getReadinessZone(percentage),
         parts,
       }}
-      previousPct={previous?.score != null ? Number(previous.score) : null}
+      previousPct={index > 0 ? rounds[index - 1].score : null}
     />
   );
 }

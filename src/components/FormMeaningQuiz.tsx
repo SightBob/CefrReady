@@ -28,6 +28,10 @@ interface FormMeaningQuizProps {
   availableSets?: { id: number; name: string; description?: string | null }[];
   onFinish: (score: number, totalBlanks: number) => void;
   onAttemptId?: (id: number) => void;
+  /** ส่งสำเร็จ — หน้าแม่ใช้ปิด test_abandoned (เดิมยิง "เลิกทำ" ตอนออกจากหน้าผลทั้งที่ส่งแล้ว) */
+  onSubmitted?: () => void;
+  /** รหัสรอบเดียวกับ test_started ของหน้าแม่ — ใส่ใน event เพื่อ join รอบเดียวกันได้ */
+  attemptKey?: string;
   demo?: boolean;
   onExit?: () => void;
   durationMinutes?: number;
@@ -43,6 +47,8 @@ export default function FormMeaningQuiz({
   availableSets = [],
   onFinish,
   onAttemptId,
+  onSubmitted,
+  attemptKey,
   demo = false,
   onExit,
   durationMinutes = 15,
@@ -178,6 +184,7 @@ export default function FormMeaningQuiz({
       if (data.success && data.data.attemptId) {
         onAttemptId?.(data.data.attemptId);
       }
+      if (data.success) onSubmitted?.();
       // เฉลยจริงมาจาก server (หลังส่งข้อสอบ) → ใช้แสดงผลถูก/ผิดในการ์ด
       const parsedCorrect = data.success ? parseServerCorrectAnswers(data.data.results) : {};
       if (data.success) {
@@ -193,6 +200,7 @@ export default function FormMeaningQuiz({
         posthog?.capture('test_submitted', {
           section_id: sectionId,
           test_set_id: setId,
+          attempt_key: attemptKey ?? null,
           attempt_id: data.data.attemptId ?? null,
           score: serverCorrect,
           total_questions: total,
@@ -213,6 +221,7 @@ export default function FormMeaningQuiz({
             section_id: sectionId,
             test_set_id: setId,
             question_id: mapping?.questionId ?? null,
+            attempt_key: attemptKey ?? null,
             // 'article' = ช่องว่างในบทความ (ตรงกับ slot kind ที่หน้า tests/[sectionId]/[setId] ใช้)
             slot_kind: 'article',
             blank_id: mapping?.originalBlankId ?? null,
@@ -233,6 +242,7 @@ export default function FormMeaningQuiz({
         posthog.capture('test_submit_failed', {
           section_id: sectionId,
           test_set_id: setId,
+          attempt_key: attemptKey ?? null,
           http_status: err instanceof ApiError ? err.status : null,
           error_kind:
             err instanceof ApiError

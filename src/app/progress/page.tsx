@@ -6,6 +6,8 @@ import { userProgress, testAttempts, testTypes, users, tapReasonSubmissions } fr
 import { eq, desc, and, sql, isNotNull } from 'drizzle-orm';
 import ProgressContent from './ProgressContent';
 import { resolveFullTestDisplays } from '@/lib/full-test/display';
+import { READINESS_TEST_TYPE_ID, readinessRoundLabel } from '@/lib/readiness-check/forms';
+import { getReadinessRounds } from '@/lib/readiness-check/rounds';
 
 export const metadata: Metadata = {
   title: 'ความก้าวหน้าของคุณ',
@@ -153,12 +155,21 @@ export default async function ProgressPage() {
   // Full Test แถวเก่านับช่อง Cloze เป็นรายข้อ — คำนวณใหม่จาก adaptive_path ให้ตรงหน้าผลสอบ
   const attemptDisplays = await resolveFullTestDisplays(recentAttempts);
 
+  // ชุดวัด A2: ชื่อเต็มยาวจนถูกตัดในแถวประวัติ → ชื่อสั้น + ชื่อรอบ (ก่อนฝึก/ก่อนสอบ/วัดซ้ำ)
+  const readinessRoundOf = new Map(
+    (recentAttempts.some((a) => a.testTypeId === READINESS_TEST_TYPE_ID) ? await getReadinessRounds(session.user.id) : [])
+      .map((r, i) => [r.attemptId, i + 1]),
+  );
+
   const formattedAttempts = recentAttempts.map((attempt) => {
     const display = attemptDisplays.get(attempt.id);
     return {
       id: attempt.id,
       testTypeId: attempt.testTypeId,
-      testTypeName: testTypeMap.get(attempt.testTypeId)?.name || attempt.testTypeId,
+      testTypeName: attempt.testTypeId === READINESS_TEST_TYPE_ID
+        ? 'ชุดวัด A2'
+        : testTypeMap.get(attempt.testTypeId)?.name || attempt.testTypeId,
+      subLabel: readinessRoundOf.has(attempt.id) ? readinessRoundLabel(readinessRoundOf.get(attempt.id)!, 'short') : null,
       score: display?.score ?? (typeof attempt.score === 'string' ? parseFloat(attempt.score) : attempt.score || 0),
       totalQuestions: display?.totalQuestions ?? (attempt.totalQuestions || 0),
       correctAnswers: display?.correctAnswers ?? (attempt.correctAnswers || 0),

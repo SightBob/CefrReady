@@ -7,9 +7,10 @@ import { ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
 import TestLayout from "@/components/TestLayout";
 import ConfirmModal from "@/components/ConfirmModal";
+import { DictionaryDisabledContext } from "@/components/SelectableText";
 import { apiFetch } from "@/lib/api-fetch";
 import { usePostHog } from "@/lib/posthog";
-import type { ReadinessForm } from "@/lib/readiness-check/forms";
+import { readinessRoundLabel, type ReadinessForm } from "@/lib/readiness-check/forms";
 import ReadinessResultView, { type ReadinessResult } from "./ReadinessResultView";
 
 const ListeningAudioPlayer = dynamic(() => import("@/components/ListeningAudioPlayer"));
@@ -35,10 +36,13 @@ const storageKey = (form: ReadinessForm) => `readiness-check:${form}`;
 
 export default function ReadinessCheckClient({
   form,
+  round,
   questions,
   previousPct,
 }: {
   form: ReadinessForm;
+  /** รอบที่กำลังทำ (= จำนวนรอบที่เสร็จแล้ว + 1) */
+  round: number;
   questions: ReadinessQuestion[];
   /** คะแนน % ของรอบก่อนหน้า (null = ทำครั้งแรก) */
   previousPct: number | null;
@@ -153,7 +157,7 @@ export default function ReadinessCheckClient({
     else goNext();
   };
 
-  if (result) return <ReadinessResultView form={form} questionCount={questions.length} result={result} previousPct={previousPct} />;
+  if (result) return <ReadinessResultView round={round} roundsDone={round} questionCount={questions.length} result={result} previousPct={previousPct} />;
 
   return (
     <>
@@ -171,13 +175,15 @@ export default function ReadinessCheckClient({
           router.push("/tests");
         }}
         currentQuestionId={question.id}
-        availableSets={[{ id: 1, name: `เช็กความพร้อม A2 · ฟอร์ม ${form}` }]}
+        availableSets={[{ id: 1, name: `เช็กความพร้อม A2 · ${readinessRoundLabel(round)}` }]}
         currentSetId={1}
         sectionIcon={ClipboardCheck}
         sectionColor="from-amber-400 to-yellow-500"
         sectionLabel="เช็กความพร้อม A2"
         hideVerbBank
       >
+        {/* ปิดพจนานุกรม: กดคำในตัวเลือก = เลือกคำตอบ และไม่มีตัวช่วยที่สอบจริงไม่มี */}
+        <DictionaryDisabledContext.Provider value={true}>
         <div key={question.id}>
           {(question.testTypeId === "focus-form" || question.testTypeId === "focus-meaning") && (
             <FocusFormQuestionCard
@@ -217,6 +223,7 @@ export default function ReadinessCheckClient({
             />
           )}
         </div>
+        </DictionaryDisabledContext.Provider>
       </TestLayout>
 
       <ConfirmModal

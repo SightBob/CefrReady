@@ -756,6 +756,11 @@ export default function SetQuizPage() {
 
   // test_abandoned — ออกจากหน้าโดยยังไม่ส่งข้อสอบ
   // ไม่มี event นี้ = มองไม่เห็นว่าคนหลุดตอนข้อไหน (เดิมรู้แค่ starts vs submits)
+  // ค่าที่เปลี่ยนระหว่างรอบ (รหัสรอบ, จำนวนข้อ) อ่านผ่าน ref — ถ้าผูกเป็น dependency
+  // cleanup ของ effect จะยิง "เลิกทำ" ทุกครั้งที่ค่าเปลี่ยน เช่นกด "ทำอีกครั้ง" (รหัสรอบใหม่)
+  // เดิมได้ event ปลอม ~0 วินาที/ตอบ 0 ข้อ ตามด้วย test_started ทันที (~190 ครั้งใน 3 สัปดาห์)
+  const abandonContextRef = useRef({ attemptKey: attemptKeyForAnalytics, total: mainSlots.length });
+  abandonContextRef.current = { attemptKey: attemptKeyForAnalytics, total: mainSlots.length };
   useEffect(() => {
     if (!posthog) return;
     const fireAbandoned = (unload: boolean) => {
@@ -770,11 +775,11 @@ export default function SetQuizPage() {
           (value) => value.trim().length > 0,
         ).length;
       }
-      const total = mainSlots.length;
+      const total = abandonContextRef.current.total;
       const properties = {
         section_id: sectionId,
         test_set_id: setId,
-        attempt_key: attemptKeyForAnalytics(),
+        attempt_key: abandonContextRef.current.attemptKey(),
         answered_count: answeredCount,
         total_questions: total,
         time_spent_seconds: Math.floor((Date.now() - testStartedAtRef.current) / 1000),
@@ -800,7 +805,7 @@ export default function SetQuizPage() {
       window.removeEventListener('pagehide', onPageHide);
       fireAbandoned(false);
     };
-  }, [posthog, sectionId, setId, mainSlots.length, attemptKeyForAnalytics]);
+  }, [posthog, sectionId, setId]);
 
   // question_viewed — ข้อที่ผู้เรียนเปิดเห็นจริง
   // ไม่มี event นี้ = รู้แค่ว่าหลุดที่พาร์ท แต่ไม่รู้ว่าติดข้อไหน (สิ่งที่ต้องการที่สุด)
@@ -1371,8 +1376,10 @@ export default function SetQuizPage() {
         setId={setId}
         setName={setData.name}
         availableSets={availableSets}
-        onFinish={(s, total) => { setScore(s); setFormMeaningTotalBlanks(total); setIsFinished(true); }}
+        onFinish={(s, total) => { submittedRef.current = true; setScore(s); setFormMeaningTotalBlanks(total); setIsFinished(true); }}
         onAttemptId={(id) => setAttemptId(id)}
+        onSubmitted={() => { submittedRef.current = true; }}
+        attemptKey={attemptKeyForAnalytics()}
       />
       <TestExplainOverlay explain={testExplain} open={showTestExplain} sectionId={sectionId} onClose={() => setShowTestExplain(false)} />
       </>
@@ -1580,6 +1587,7 @@ export default function SetQuizPage() {
             key={`${question.id}-${activeSlot.kind === 'tap' ? activeSlot.itemIndex : ''}`}
             title={question.tapExercise?.title ?? question.questionText}
             hint={question.tapExercise?.hint}
+            reviewAvailable={Boolean(testExplain)}
             item={tapDisplay?.item ?? tapItem!}
             itemIndex={activeSlot.kind === 'tap' ? activeSlot.itemIndex : 0}
             selectedAnswer={selectedAnswer}

@@ -60,3 +60,27 @@ describe('test_abandoned ส่งถึง PostHog แม้หน้าเพ�
     }
   });
 });
+
+describe('test_abandoned ไม่ยิงปลอม (PostHog 20 พ.ย.–11 ธ.ค. 2026: ~190 event ปลอม)', () => {
+  it('effect ผูกแค่ posthog/section/set — รหัสรอบและจำนวนข้ออ่านผ่าน ref ไม่ใช่ dependency', () => {
+    // ถ้าผูก attemptKeyForAnalytics: กด "ทำอีกครั้ง" → รหัสรอบใหม่ → cleanup ยิง "เลิกทำ" 0 วินาที
+    expect(abandonEffect).toContain('}, [posthog, sectionId, setId]);');
+    expect(abandonEffect).toContain('abandonContextRef.current.attemptKey()');
+    expect(abandonEffect).not.toMatch(/\[posthog, sectionId, setId, [^\]]*attemptKeyForAnalytics/);
+  });
+
+  it('form-meaning: ส่งสำเร็จแล้วปิด test_abandoned (เดิมยิงตอนออกจากหน้าผล)', () => {
+    expect(pageSrc).toContain('onSubmitted={() => { submittedRef.current = true; }}');
+    expect(pageSrc).toContain('attemptKey={attemptKeyForAnalytics()}');
+  });
+});
+
+describe('FormMeaningQuiz ใส่ attempt_key ใน event (เดิม test_submitted ของ form-meaning ไม่มีเลย)', () => {
+  const quizSrc = readFileSync(join(process.cwd(), 'src/components/FormMeaningQuiz.tsx'), 'utf8');
+  it('test_submitted / question_answered / test_submit_failed มี attempt_key', () => {
+    expect(quizSrc.match(/attempt_key: attemptKey \?\? null/g)?.length).toBe(3);
+  });
+  it('เรียก onSubmitted เมื่อส่งสำเร็จ', () => {
+    expect(quizSrc).toContain('if (data.success) onSubmitted?.();');
+  });
+});

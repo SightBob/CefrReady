@@ -11,10 +11,11 @@
  * - ใช้ status='in_progress' เป็นตัวแยก "รอบที่กำลังทำ" ออกจากผลสอบจริง
  *   (ทุกหน้าสถิติกรอง status='completed' อยู่แล้ว)
  */
-import { and, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { testAttempts } from '@/db/schema';
 import { sanitizeDraft, type TestDraft } from './test-draft-payload';
+import { RESUME_MAX_AGE_DAYS, summarizeDraft, type DraftSummary } from './test-draft-resume';
 
 export type { DraftAnswerCheck, TestDraft } from './test-draft-payload';
 export { sanitizeDraft } from './test-draft-payload';
@@ -42,6 +43,53 @@ export async function readDraft(scope: TestDraftScope): Promise<TestDraft | null
 
   if (!row) return null;
   return sanitizeDraft(row.draftState);
+}
+
+export type ResumableDraft = DraftSummary & {
+  sectionId: string;
+  setId: number;
+  updatedAt: Date;
+};
+
+/**
+ * ชุดที่ผู้ใช้ทำค้างไว้ (ล่าสุดก่อน) สำหรับการ์ด "ทำค้างไว้"
+ * - ไม่เกิน RESUME_MAX_AGE_DAYS วัน · ชุดละ 1 แถว (แถวล่าสุด = แถวที่ readDraft ใช้)
+ * - sectionIds จำกัดเฉพาะพาร์ทฝึกปกติ — ชุดวัด/Full Test ใช้ระบบแยก ไม่มี testSetId
+ */
+export async function getResumableDrafts(userId: string, sectionIds: string[]): Promise<ResumableDraft[]> {
+  if (sectionIds.length === 0) return [];
+  const rows = await db
+    .select({
+      sectionId: testAttempts.testTypeId,
+      setId: testAttempts.testSetId,
+      draftState: testAttempts.draftState,
+      updatedAt: testAttempts.updatedAt,
+    })
+    .from(testAttempts)
+    .where(and(
+      eq(testAttempts.userId, userId),
+      eq(testAttempts.status, 'in_progress'),
+      inArray(testAttempts.testTypeId, sectionIds),
+      isNotNull(testAttempts.testSetId),
+      isNotNull(testAttempts.draftState),
+      gte(testAttempts.updatedAt, new Date(Date.now() - RESUME_MAX_AGE_DAYS * 86_400_000)),
+    ))
+    .orderBy(desc(testAttempts.updatedAt))
+    .limit(30);
+
+  const seen = new Set<string>();
+  const result: ResumableDraft[] = [];
+  for (const row of rows) {
+    if (row.setId === null) continue;
+    const key = `${row.sectionId}:${row.setId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const draft = sanitizeDraft(row.draftState);
+    const summary = draft ? summarizeDraft(draft) : null;
+    if (!summary) continue;
+    result.push({ ...summary, sectionId: row.sectionId, setId: row.setId, updatedAt: row.updatedAt });
+  }
+  return result;
 }
 
 /**

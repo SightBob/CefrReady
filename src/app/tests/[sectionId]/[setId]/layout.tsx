@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getCachedSections } from '@/lib/sections';
 
 /**
@@ -30,6 +31,18 @@ export async function generateMetadata({
   };
 }
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+/**
+ * URL ที่ไม่ใช่ชุดข้อสอบจริง (เช่น /tests/readiness/review) เคยตกมาที่หน้านี้แล้วค้าง "กำลังโหลดข้อสอบ..." ตลอด → 404
+ * เช็กแค่รูปแบบ setId (ชุดจริงเป็นตัวเลขเสมอ) — ไม่เช็กพาร์ทกับ getCachedSections เพราะรายการนั้นตัด tap-select/พาร์ทที่ปิดอยู่ออก
+ */
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ sectionId: string; setId: string }>;
+}) {
+  const { setId } = await params;
+  if (!/^\d+$/.test(setId)) notFound();
   return <>{children}</>;
 }

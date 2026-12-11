@@ -57,6 +57,17 @@ export function pickReadinessForm(completedAttempts: number): ReadinessForm {
   return completedAttempts % 2 === 0 ? 'A' : 'B';
 }
 
+/**
+ * ชื่อรอบที่ผู้ใช้เห็น (แทน "ฟอร์ม A/B" ที่ผู้ใช้ไม่รู้ว่าหมายถึงอะไร) — ตั้งตามลำดับรอบ ไม่ใช่ตามฟอร์ม
+ * รอบ 1 = ฟอร์ม A, รอบ 2 = ฟอร์ม B เสมอ (pickReadinessForm) · รอบ 3+ ข้อซ้ำกับที่เคยทำ = "วัดซ้ำ"
+ * short = ใช้ในแถวประวัติที่ช่องแคบ
+ */
+export function readinessRoundLabel(round: number, variant: 'full' | 'short' = 'full'): string {
+  if (round === 1) return variant === 'full' ? 'วัดก่อนฝึก' : 'ก่อนฝึก';
+  if (round === 2) return variant === 'full' ? 'วัดก่อนสอบจริง' : 'ก่อนสอบ';
+  return 'วัดซ้ำ';
+}
+
 interface ScorableQuestion {
   id: number;
   testTypeId: string;

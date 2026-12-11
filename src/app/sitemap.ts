@@ -13,9 +13,9 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: 'daily' |
   { path: '', priority: 1, changeFrequency: 'daily' },
   { path: '/tests', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/tests/full', priority: 0.8, changeFrequency: 'weekly' },
-  { path: '/cefr', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/cefr-levels', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/cefr-vs-ielts', priority: 0.8, changeFrequency: 'monthly' },
+  // /cefr, /cefr-levels, /cefr-vs-ielts ถอดออก 11 ธ.ค. 2026 — ดึงบทความจาก DB (slug what-is-cefr,
+  // cefr-levels-explained, cefr-vs-ielts-toefl) ที่ไม่เคยถูกสร้าง → ขึ้น "ไม่พบหน้า" แต่ตอบ 200 (soft 404)
+  // สร้าง+publish บทความใน /admin แล้วค่อยใส่กลับ
   { path: '/progress', priority: 0.7, changeFrequency: 'weekly' },
   // Demo page — ทางเข้าเดียว (ชุดผสมทุกทักษะ) หน้า demo รายพาร์ทถูกลบแล้ว
   { path: '/demo', priority: 0.8, changeFrequency: 'monthly' },

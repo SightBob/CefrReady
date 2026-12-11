@@ -54,6 +54,7 @@ interface ProgressData {
     /** Full Test: ระดับจาก server (ตรงกับหน้าผลสอบ) · null = ประมาณจากเปอร์เซ็นต์ */
     cefrLevel?: string | null;
     completedAt: string;
+    subLabel?: string | null;
   }>;
   /** Every test type in the catalogue (id + name), whether attempted or not. */
   testTypes: Array<{ id: string; name: string }>;

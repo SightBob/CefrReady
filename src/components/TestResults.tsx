@@ -432,7 +432,7 @@ export default function TestResults({
                           {item.questionText}
                         </p>
                         <div className="flex w-full flex-wrap items-center gap-2">
-                          <p className="text-[13px] font-medium leading-4 text-[#64748b]">Your answer:</p>
+                          <p className="text-[13px] font-medium leading-4 text-[#64748b]">คำตอบของคุณ:</p>
                           <span
                             className={`flex items-start rounded px-2 py-0.5 text-[13px] font-bold leading-4 ${
                               item.isCorrect ? 'bg-[#edfce5] text-[#58cc02]' : 'bg-[#fef2f2] text-[#f87171]'
@@ -442,7 +442,7 @@ export default function TestResults({
                           </span>
                           {!item.isCorrect && item.correctAnswer && (
                             <>
-                              <p className="text-[13px] font-medium leading-4 text-[#64748b]">• Correct:</p>
+                              <p className="text-[13px] font-medium leading-4 text-[#64748b]">• เฉลย:</p>
                               <span className="flex items-start rounded bg-[#edfce5] px-2 py-0.5 text-[13px] font-bold leading-4 text-[#58cc02]">
                                 {item.correctAnswer}
                               </span>

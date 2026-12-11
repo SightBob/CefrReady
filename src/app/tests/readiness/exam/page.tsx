@@ -55,5 +55,5 @@ export default async function ReadinessCheckPage() {
   });
   if (ordered.length !== ids.length) throw new Error(`Readiness form ${form} is missing questions`);
 
-  return <ReadinessCheckClient form={form} questions={ordered} previousPct={previousPct} />;
+  return <ReadinessCheckClient form={form} round={past.length + 1} questions={ordered} previousPct={previousPct} />;
 }

@@ -511,13 +511,13 @@ function ReviewQuestionCard({
         <div className="rounded-[20px] bg-white px-[26px] py-6">
           <p className="text-slate-800">{q.questionText}</p>
           <div className="mt-4 flex items-center gap-3">
-            <span className="text-sm text-slate-600">Your answer:</span>
+            <span className="text-sm text-slate-600">คำตอบของคุณ:</span>
             <span className={`font-medium ${item.isCorrect ? 'text-emerald-700' : 'text-red-700'}`}>
-              {item.userAnswer || '(empty)'}
+              {item.userAnswer || '(ไม่ได้ตอบ)'}
             </span>
             {!item.isCorrect && q.correctAnswer && (
               <span className="text-sm text-emerald-600">
-                Correct: {q.correctAnswer}
+                เฉลย: {q.correctAnswer}
               </span>
             )}
           </div>
