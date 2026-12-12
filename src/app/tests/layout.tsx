@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 
 const TESTS_DESCRIPTION =
   'ฝึกทำข้อสอบเตรียมสอบ CEFR A2 Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมเฉลยทุกข้อ';
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
   },
   description: TESTS_DESCRIPTION,
   openGraph: {
+    ...OG_IMAGE,
     title: 'ข้อสอบ CEFR | CEFR Ready',
     description: TESTS_DESCRIPTION,
   },

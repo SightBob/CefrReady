@@ -12,11 +12,11 @@ const BUILD_DATE = new Date('2026-05-24');
 const STATIC_PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
   { path: '', priority: 1, changeFrequency: 'daily' },
   { path: '/tests', priority: 0.9, changeFrequency: 'weekly' },
-  { path: '/tests/full', priority: 0.8, changeFrequency: 'weekly' },
+  // /tests/full ถอดออก 12 ธ.ค. 2026 — redirect ไปหน้าปิดปรับปรุง (noindex) · ใส่กลับตอนเปิด Full Test
   // /cefr, /cefr-levels, /cefr-vs-ielts ถอดออก 11 ธ.ค. 2026 — ดึงบทความจาก DB (slug what-is-cefr,
   // cefr-levels-explained, cefr-vs-ielts-toefl) ที่ไม่เคยถูกสร้าง → ขึ้น "ไม่พบหน้า" แต่ตอบ 200 (soft 404)
   // สร้าง+publish บทความใน /admin แล้วค่อยใส่กลับ
-  { path: '/progress', priority: 0.7, changeFrequency: 'weekly' },
+  // /progress ถอดออก 12 ธ.ค. 2026 — หน้าส่วนตัว noindex
   // Demo page — ทางเข้าเดียว (ชุดผสมทุกทักษะ) หน้า demo รายพาร์ทถูกลบแล้ว
   { path: '/demo', priority: 0.8, changeFrequency: 'monthly' },
   // Test section pages

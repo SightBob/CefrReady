@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { OG_IMAGE } from '@/lib/seo';
 
 const DESCRIPTION =
   'CEFR Ready ยังเปิดให้ใช้งานฟรีทุกพาร์ทข้อสอบ ระหว่างที่เรากำลังพัฒนาคลังข้อสอบให้แม่นยำขึ้น หากมีกำหนดเก็บค่าบริการ เราจะแจ้งล่วงหน้าบนหน้านี้ก่อนเริ่มเรียกเก็บครับ';
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: 'https://cefr-ready.site/packages' },
   openGraph: {
+    ...OG_IMAGE,
     title: 'ราคา | CEFR Ready',
     description: DESCRIPTION,
     url: 'https://cefr-ready.site/packages',

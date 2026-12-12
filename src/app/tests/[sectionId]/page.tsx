@@ -7,7 +7,32 @@ import { isSectionInMaintenance } from '@/lib/test-section-maintenance';
 import { auth } from '@/lib/auth';
 import { getResumableDrafts } from '@/lib/test-draft';
 import SectionTestSetCard from '@/components/SectionTestSetCard';
+import { OG_IMAGE } from '@/lib/seo';
 
+// title/description สำหรับ Google — ชื่อ/คำอธิบายหมวดใน DB สั้นและไม่มีคำที่คนค้น
+// (เช่น "Listening" เฉย ๆ) จึงกำหนดในโค้ดแทน · หมวดที่ไม่อยู่ในนี้ใช้ค่าจาก DB
+const SECTION_SEO: Record<string, { title: string; description: string }> = {
+  'focus-form': {
+    title: 'Focus on Form แนวข้อสอบ CEFR A2 แกรมม่าแยกตามหัวข้อ',
+    description:
+      'ฝึกแกรมม่าแนวข้อสอบ CEFR A2 พาร์ท Focus on Form แยกตามหัวข้อ เช่น Tense, Modals, Prepositions, Question Tag พร้อมเฉลย เตรียมสอบ CEFR มทส.',
+  },
+  'focus-meaning': {
+    title: 'Focus on Meaning แนวข้อสอบ CEFR A2 ความหมายในบทสนทนา',
+    description:
+      'ฝึกแนวข้อสอบ CEFR A2 พาร์ท Focus on Meaning อ่านบทสนทนาสั้นแล้วเลือกความหมายที่ถูกต้อง ฝึกทั้งไวยากรณ์และความหมายไปพร้อมกัน พร้อมเฉลย เตรียมสอบ CEFR มทส.',
+  },
+  'form-meaning': {
+    title: 'Form & Meaning แนวข้อสอบ CEFR A2 เติมคำในช่องว่าง',
+    description:
+      'ฝึกแนวข้อสอบ CEFR A2 พาร์ท Form & Meaning เติมคำในช่องว่างให้ถูกทั้งรูปแบบและความหมายตามสถานการณ์จริง พร้อมเฉลย เตรียมสอบ CEFR มทส.',
+  },
+  listening: {
+    title: 'Listening แนวข้อสอบ CEFR A2 ฝึกฟังบทสนทนาภาษาอังกฤษ',
+    description:
+      'ฝึกฟังแนวข้อสอบ CEFR A2 พาร์ท Listening ฟังบทสนทนาภาษาอังกฤษแล้วตอบคำถาม พร้อมเฉลย เตรียมสอบ CEFR มทส.',
+  },
+};
 
 async function getSections() {
   try {
@@ -31,21 +56,26 @@ export async function generateMetadata({
   const { sectionId } = await params;
   const section = await getSection(sectionId);
   if (!section) return { title: 'ไม่พบพาร์ทข้อสอบ' };
+  const seo = SECTION_SEO[sectionId];
   const description =
-    section.description ?? `ข้อสอบหมวด ${section.name} ครอบคลุมเนื้อหาทั้งหมดของ CEFR Ready`;
+    seo?.description ??
+    section.description?.trim() ??
+    `ข้อสอบหมวด ${section.name} ครอบคลุมเนื้อหาทั้งหมดของ CEFR Ready`;
   const url = `https://cefr-ready.site/tests/${sectionId}`;
+  const title = seo?.title ?? section.name;
   return {
-    title: section.name,
+    title,
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${section.name} | CEFR Ready`,
+      ...OG_IMAGE,
+      title: `${title} | CEFR Ready`,
       description,
       url,
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${section.name} | CEFR Ready`,
+      title: `${title} | CEFR Ready`,
       description,
     },
   };

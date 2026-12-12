@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { isAdminRequest } from '@/lib/admin-auth';
+import { OG_IMAGE } from '@/lib/seo';
 
 const FULL_TEST_DESCRIPTION = 'ข้อสอบ CEFR 45 ข้อ ครบทุกพาร์ท ระบบ Adaptive ปรับระดับตามคำตอบ';
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   description: FULL_TEST_DESCRIPTION,
   alternates: { canonical: 'https://cefr-ready.site/tests/full' },
   openGraph: {
+    ...OG_IMAGE,
     title: 'สอบจำลองเต็มรูปแบบ | CEFR Ready',
     description: FULL_TEST_DESCRIPTION,
     url: 'https://cefr-ready.site/tests/full',

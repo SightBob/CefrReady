@@ -9,6 +9,7 @@ import { lastActiveLabel } from '@/lib/test-draft-resume';
 import type { SectionData } from '@/components/SectionCard';
 import type { ResumeDraftItem } from '@/components/ResumeDraftsCard';
 import TestsPageClient from './TestsPageClient';
+import { OG_IMAGE } from '@/lib/seo';
 
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
   description: 'ฝึกทำแนวข้อสอบ A2 ครบทั้ง 4 ทักษะ Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมดูความพร้อมก่อนสอบจริง',
   alternates: { canonical: 'https://cefr-ready.site/tests' },
   openGraph: {
+    ...OG_IMAGE,
     title: 'ข้อสอบ CEFR ทุกทักษะ | CEFR Ready',
     description: 'ฝึกทำแนวข้อสอบ A2 ครบทั้ง 4 ทักษะ Focus on Form, Focus on Meaning, Form & Meaning และ Listening พร้อมดูความพร้อมก่อนสอบจริง',
     url: 'https://cefr-ready.site/tests',

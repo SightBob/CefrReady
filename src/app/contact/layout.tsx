@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 
 /**
  * /contact — metadata ชั้น layout เพราะหน้า page.tsx ต้องเป็น 'use client'
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   description: 'ช่องทางติดต่อทีมงาน CEFR Ready ผ่าน Facebook และ Instagram — สอบถาม สมัครเรียน หรือแจ้งปัญหา',
   alternates: { canonical: 'https://cefr-ready.site/contact' },
   openGraph: {
+    ...OG_IMAGE,
     title: 'ติดต่อเรา | CEFR Ready',
     description: 'ช่องทางติดต่อทีมงาน CEFR Ready ผ่าน Facebook และ Instagram — สอบถาม สมัครเรียน หรือแจ้งปัญหา',
     url: 'https://cefr-ready.site/contact',

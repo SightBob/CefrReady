@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { DEFAULT_LOGIN_CALLBACK, safeCallbackUrl } from '@/lib/redirect-safety';
 import LoginPanel from './LoginPanel';
+import { OG_IMAGE } from '@/lib/seo';
 
 /**
  * /login — หน้าเข้าสู่ระบบสำหรับลิงก์ที่แชร์/บุ๊กมาร์กไว้
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
   // หน้าเข้าสู่ระบบไม่ควรอยู่ในผลค้นหาและไม่ควรถูกแคช
   robots: { index: false, follow: true },
   openGraph: {
+    ...OG_IMAGE,
     title: 'เข้าสู่ระบบ | CEFR Ready',
     description: 'เข้าสู่ระบบ CEFR Ready ด้วยบัญชี Google เพื่อทำข้อสอบและติดตามความก้าวหน้า',
     url: 'https://cefr-ready.site/login',

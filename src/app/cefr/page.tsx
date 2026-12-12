@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, BarChart } from 'lucide-react';
 import JsonLd, { articleSchema, breadcrumbSchema } from '@/components/JsonLd';
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 
 
 const BASE_URL = 'https://cefr-ready.site';
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   keywords: ['CEFR คืออะไร', 'CEFR levels', 'ระดับ CEFR', 'CEFR A1 A2 B1 B2 C1 C2', 'ฝึกทดสอบ CEFR', 'เทียบ CEFR IELTS', 'มาตรฐาน CEFR', 'Common European Framework'],
   alternates: { canonical: `${BASE_URL}/cefr` },
   openGraph: {
+    ...OG_IMAGE,
     title: 'CEFR คืออะไร? — คู่มือทำความเข้าใจ | CEFR Ready',
     description: 'เรียนรู้จัก 6 ระดับ CEFR คะแนนที่ต้องได้ และวิธีฝึกภาษาอังกฤษตามมาตรฐาน CEFR',
     url: `${BASE_URL}/cefr`,

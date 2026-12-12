@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, BarChart } from 'lucide-react';
 import JsonLd, { articleSchema, breadcrumbSchema } from '@/components/JsonLd';
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 
 
 const BASE_URL = 'https://cefr-ready.site';
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   keywords: ['ระดับ CEFR', 'CEFR A1', 'CEFR A2', 'CEFR B1', 'CEFR B2', 'CEFR C1', 'CEFR C2', 'CEFR คะแนน', 'เทียบ CEFR IELTS'],
   alternates: { canonical: `${BASE_URL}/cefr-levels` },
   openGraph: {
+    ...OG_IMAGE,
     title: 'ระดับ CEFR A1-C2 ต่างกันอย่างไร | CEFR Ready',
     description: 'เปรียบเทียบระดับ CEFR พร้อมคะแนนเป้าหมายสอบ และทักษะที่ต้องรู้',
     url: `${BASE_URL}/cefr-levels`,

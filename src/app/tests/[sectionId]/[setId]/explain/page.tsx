@@ -5,6 +5,7 @@ import { getCachedExplainsForSet, getCachedSetTopicRuns } from '@/lib/test-expla
 import { usesSetLevelExplain } from '@/lib/test-set-topics';
 import TestSetExplainView from '@/components/TestSetExplainView';
 import { ExplainViewTracker } from '@/components/AnalyticsTrackers';
+import { OG_IMAGE } from '@/lib/seo';
 
 
 async function getSections() {
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: { params: ExplainParams }): P
     description,
     alternates: { canonical: url },
     openGraph: {
+      ...OG_IMAGE,
       title: `${testSet.name} — เนื้อหาอธิบาย | CEFR Ready`,
       description,
       url,

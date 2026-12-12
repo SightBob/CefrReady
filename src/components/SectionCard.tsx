@@ -80,10 +80,20 @@ export default function SectionCard({ section, disabled = false, onOpen, href, s
   );
 
   if (onOpen) {
+    // เป็น <a href> จริงเพื่อให้ Google เดินลิงก์จาก /tests ไปหน้าหมวดได้ (ปุ่ม onClick ล้วน crawler มองไม่เห็น)
+    // คลิกปกติยังส่งให้ onOpen ตัดสิน (ล็อกอิน/ปิดปรับปรุง) · ctrl/cmd-click เปิดแท็บใหม่ตามปกติ
     return (
-      <button type="button" onClick={() => onOpen(section)} className="block w-full text-left">
+      <Link
+        href={href ?? `/tests/${section.id}`}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          onOpen(section);
+        }}
+        className="block w-full text-left"
+      >
         {inner}
-      </button>
+      </Link>
     );
   }
   if (disabled) return inner;

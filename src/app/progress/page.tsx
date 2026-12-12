@@ -8,12 +8,16 @@ import ProgressContent from './ProgressContent';
 import { resolveFullTestDisplays } from '@/lib/full-test/display';
 import { READINESS_TEST_TYPE_ID, readinessRoundLabel } from '@/lib/readiness-check/forms';
 import { getReadinessRounds } from '@/lib/readiness-check/rounds';
+import { OG_IMAGE } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'ความก้าวหน้าของคุณ',
   description: 'ดูความก้าวหน้าและสถิติการฝึกแนวข้อสอบ A2 พร้อมสถานะความพร้อมก่อนสอบ',
   alternates: { canonical: 'https://cefr-ready.site/progress' },
+  // หน้าส่วนตัว (ไม่ล็อกอินเห็นแค่ปุ่มเข้าสู่ระบบ) — ไม่มีอะไรให้ค้นเจอ
+  robots: { index: false, follow: true },
   openGraph: {
+    ...OG_IMAGE,
     title: 'ความก้าวหน้าของคุณ | CEFR Ready',
     description: 'ดูความก้าวหน้าและสถิติการฝึกแนวข้อสอบ A2 พร้อมสถานะความพร้อมก่อนสอบ',
     url: 'https://cefr-ready.site/progress',

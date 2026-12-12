@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { ArrowLeft, BarChart } from 'lucide-react';
 import JsonLd, { articleSchema, breadcrumbSchema } from '@/components/JsonLd';
 import type { Metadata } from 'next';
+import { OG_IMAGE } from '@/lib/seo';
 
 
 const BASE_URL = 'https://cefr-ready.site';
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   keywords: ['CEFR vs IELTS', 'CEFR vs TOEFL', 'ตารางเปรียบเทียบ CEFR IELTS', 'คะแนน CEFR IELTS', 'CEFR B2 เท่ากับ IELTS กี่', 'IELTS 6.5 เท่ากับ CEFR', 'เทียบมาตรฐานภาษา'],
   alternates: { canonical: `${BASE_URL}/cefr-vs-ielts` },
   openGraph: {
+    ...OG_IMAGE,
     title: 'เทียบ CEFR กับ IELTS TOEFL | CEFR Ready',
     description: 'ตารางเปรียบคะแนน CEFR กับ IELTS TOEFL ดูว่าคะแนนระดับใดเทียบเท่ากันอย่างไร',
     url: `${BASE_URL}/cefr-vs-ielts`,

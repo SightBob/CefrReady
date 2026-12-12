@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { countTestSetSlots, fetchMixedDemoQuestions } from '@/lib/demo-set';
+import { OG_IMAGE } from '@/lib/seo';
 
 const DEMO_INTRO_DESCRIPTION =
   'ลองทำข้อสอบตัวอย่างที่ปนกันทุกทักษะ Focus on Form, Meaning, Form & Meaning และ Listening ฟรี ไม่ต้องสมัครสมาชิก ไม่บันทึกผล';
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   description: DEMO_INTRO_DESCRIPTION,
   alternates: { canonical: 'https://cefr-ready.site/demo/intro' },
   openGraph: {
+    ...OG_IMAGE,
     title: 'โหมดตัวอย่าง — ทดลองทำข้อสอบปนทุกทักษะ | CEFR Ready',
     description: DEMO_INTRO_DESCRIPTION,
     url: 'https://cefr-ready.site/demo/intro',

@@ -6,6 +6,7 @@ import { getCachedSections } from '@/lib/sections';
 import { getCachedExplainsForSet, getCachedSetTopicRuns } from '@/lib/test-explains';
 import { usesSetLevelExplain } from '@/lib/test-set-topics';
 import { SetViewTracker } from '@/components/AnalyticsTrackers';
+import { OG_IMAGE } from '@/lib/seo';
 
 
 async function getSections() {
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: { params: IntroParams }): Pro
     description,
     alternates: { canonical: url },
     openGraph: {
+      ...OG_IMAGE,
       title: `${testSet.name} | CEFR Ready`,
       description,
       url,

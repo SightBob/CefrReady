@@ -56,4 +56,10 @@ describe('TestsPageClient — gate พาร์ทปิดปรับปรุ
     );
     expect(html).toContain('เริ่มสอบเลย');
   });
+
+  it('การ์ดหมวดเป็นลิงก์ <a href> จริง ให้ Google เดินจาก /tests ไปหน้าหมวดได้', () => {
+    const html = renderToStaticMarkup(<TestsPageClient sections={sections} user={null} />);
+    expect(html).toContain('href="/tests/focus-form"');
+    expect(html).toContain('href="/tests/listening"');
+  });
 });
