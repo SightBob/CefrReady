@@ -65,10 +65,73 @@ export async function fetchSectionsFromDb() {
   return result;
 }
 
+type Sections = Awaited<ReturnType<typeof fetchSectionsFromDb>>;
+
 // All catalogue pages share the same public data and the same freshness policy.
 // Keep authentication outside this cache; no session or user-specific data is stored.
-export const getCachedSections = unstable_cache(
+// ใช้ตอนรันบน Node (dev/test) — บน Cloudflare Workers แคชนี้ "ไม่ทำงาน" เพราะ OpenNext ยังไม่ได้ตั้ง
+// incremental cache (open-next.config.ts ว่าง) → ทุก request เคยยิง Neon 2 รอบ (TTFB หน้าแรก/tests ~800ms)
+const nextCachedSections = unstable_cache(
   fetchSectionsFromDb,
   ['sections-with-sets'],
   { revalidate: 300, tags: ['sections'] }
 );
+
+/** อายุแคชเท่านโยบายเดิม (5 นาที) — แอดมินแก้ชุด/ข้อแล้วการ์ดจะอัปเดตภายในเวลานี้ */
+export const SECTIONS_EDGE_TTL_SECONDS = 300;
+/** แคชในหน่วยความจำของ isolate สั้นกว่า เพื่อไม่ให้ค่าค้างนานเกินแคชของ data center */
+const SECTIONS_MEMORY_TTL_MS = 60_000;
+// URL สมมติสำหรับใช้เป็น key ของ Cache API (ไม่มีหน้าจริง) · เปลี่ยน v เมื่อรูปข้อมูลเปลี่ยน
+const SECTIONS_EDGE_KEY = 'https://cefr-ready.site/__cache/sections-with-sets/v1';
+
+let memory: { at: number; data: Sections } | null = null;
+
+/** Cache API ของ Cloudflare Workers (`caches.default`) — ไม่มีบน Node */
+function edgeCache(): Cache | null {
+  const storage = (globalThis as { caches?: { default?: Cache } }).caches;
+  return storage?.default ?? null;
+}
+
+/**
+ * รายการพาร์ท+ชุด (ข้อมูลสาธารณะ) แคช 2 ชั้นบน Workers: หน่วยความจำ isolate → Cache API ของ data center
+ * แคชพลาด/พัง = ดึงจาก DB ตรง (ไม่ทำให้หน้าเสีย)
+ */
+export async function getCachedSections(): Promise<Sections> {
+  const cache = edgeCache();
+  if (!cache) return nextCachedSections();
+
+  if (memory && Date.now() - memory.at < SECTIONS_MEMORY_TTL_MS) return memory.data;
+
+  try {
+    const hit = await cache.match(SECTIONS_EDGE_KEY);
+    if (hit) {
+      const data = (await hit.json()) as Sections;
+      memory = { at: Date.now(), data };
+      return data;
+    }
+  } catch (error) {
+    console.error('[sections] edge cache read failed:', error);
+  }
+
+  const data = await fetchSectionsFromDb();
+  memory = { at: Date.now(), data };
+  try {
+    await cache.put(
+      SECTIONS_EDGE_KEY,
+      new Response(JSON.stringify(data), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': `public, max-age=${SECTIONS_EDGE_TTL_SECONDS}`,
+        },
+      }),
+    );
+  } catch (error) {
+    console.error('[sections] edge cache write failed:', error);
+  }
+  return data;
+}
+
+/** ให้เทสต์ล้างแคชหน่วยความจำระหว่างเคส */
+export function resetSectionsMemoryCacheForTests() {
+  memory = null;
+}

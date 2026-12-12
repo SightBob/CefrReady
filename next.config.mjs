@@ -17,6 +17,11 @@ const nextConfig = {
   // request. Required by the reverse-proxy setup.
   skipTrailingSlashRedirect: true,
   images: {
+    // ส่งไฟล์ตรงจาก static assets ไม่ผ่าน /_next/image (12 ธ.ค. 2026)
+    // บน Cloudflare Workers ไม่มีตัวย่อรูป: /_next/image ส่งไฟล์ต้นฉบับกลับมาทั้งก้อน ผ่าน Worker
+    // และไม่มี Cache-Control → เบราว์เซอร์โหลดใหม่ทุกครั้ง + รูปเดียวถูกโหลดซ้ำตามความกว้าง (w=128/256/828)
+    // ไฟล์ใน public/ จึงต้องย่อขนาดให้พอดีเอง (รูปนากด้านยาว ≤600px)
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {

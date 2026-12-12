@@ -12,7 +12,7 @@ import JsonLd, {
 } from "@/components/JsonLd";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import Image from 'next/image';
+import HomeBackground from '@/components/HomeBackground';
 
 export const metadata: Metadata = {
   // หน้าหลักคือ route เดียวที่ title ไม่ผ่าน template ของ root layout
@@ -98,20 +98,7 @@ export default async function Home() {
        <section className="relative h-[523px] max-md:h-[306px] overflow-visible bg-[#FFFEFA]">
   {/* Background pattern — เดสก์ท็อป ≥768px ใช้ bg-main1.webp, มือถือ ≤767px ใช้ bg-mobile.webp */}
   <div className="absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
-    <Image
-      src="/bg/bg-main1.webp"
-      alt=""
-      fill
-      sizes="100vw"
-      className="object-cover object-center max-md:hidden"
-    />
-    <Image
-      src="/bg/bg-mobile.webp"
-      alt=""
-      fill
-      sizes="100vw"
-      className="hidden object-cover object-center max-md:block"
-    />
+    <HomeBackground />
   </div>
 
   {/* Content — mobile ≤767px ตาม Figma 249:5045-249:5050 */}
