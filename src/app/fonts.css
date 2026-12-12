@@ -179,15 +179,19 @@
   font-display: swap;
 }
 
-/* The logo uses Latin characters. Keep the full face above for every other
-   character, but fetch the verified Latin subset for U+0000–00FF only. */
+/* Caveat ใช้ที่เดียวคือป้าย "READY!" ในโลโก้ (header + footer ทุกหน้า)
+   ไฟล์นี้ตัดเหลือเฉพาะตัว R E A D Y ! และช่องว่าง (ยังเป็น variable font เต็มแกน
+   400–700 และเก็บ calt/kern ไว้ → หน้าตาเหมือนเดิม) 6.7 KB แทน Caveat-latin 75 KB
+   ตัวอักษรอื่นไม่อยู่ใน unicode-range นี้ → ไปใช้ไฟล์เต็มด้านบนเอง (ไม่หาย)
+   เปลี่ยนข้อความในป้าย = ต้อง subset ใหม่:
+   pyftsubset Caveat-latin.woff2 --text="READY! " --flavor=woff2 */
 @font-face {
   font-family: 'Caveat';
-  src: url('/fonts/Caveat-latin.woff2') format('woff2');
+  src: url('/fonts/Caveat-ready.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF;
+  unicode-range: U+0020-0021, U+0041, U+0044-0045, U+0052, U+0059;
 }
 
 /* Consumed by tailwind.config.js (sans/serif/ibm/momo/caveat) — same variable
